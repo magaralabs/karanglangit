@@ -9334,6 +9334,8 @@ function tutupTb(){const o=tkb,r=tbR(),rk=o.b>r.s;if(rk)r.s=o.b;tkb=null;gain(12
 HBS.push(()=>[2,['💐',(LG?'Flower Shop':'Toko Bunga'),(LG?'make bouquets, add up prices':'rangkai buket, hitung harga'),()=>bukaTb()]]);
 PRS.push(['tb1',(LG?'Little Florist':'Penjual Bunga Cilik'),(LG?'Sell 10 bouquets':'Jual 10 buket'),'buket',10],['tb2',(LG?'A Shop Full of Spring':'Toko Penuh Musim Semi'),(LG?'Sell 60 bouquets':'Jual 60 buket'),'buket',60]);
 LKH.push(['buket',(LG?'Sell 2 bouquets':'Jual 2 buket'),2,(LG?'Play':'Main'),(LG?'The Flower Shop is in "What shall we play today?".':'Toko Bunga ada di "Main apa hari ini?".'),null,null,'monster']);
+/* model kupu-kupu dan kerang disimpan sekali, lalu dipakai ulang */
+{const S5=new Map(),b0=bentukKp,k0=bentukKr;bentukKp=(i,s)=>{let o=S5.get(i);if(!o)S5.set(i,o=b0(i,1));const g=o.clone(true);g.scale.setScalar(s||1);g.userData={w:[g.children[0],g.children[1]],f:Math.random()*6};return g};let kr=null;bentukKr=()=>{kr||(kr=k0());const g=kr.clone(true);g.rotation.y=Math.random()*6;return g}}
 /* ---------- putaran utama ---------- */
 let last=0,saveT=0,regen=0,T0=0;
 let air=12;
