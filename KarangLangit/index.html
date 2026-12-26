@@ -7207,7 +7207,17 @@ burulung|Burulung|Burulungi|Burulangit|b|bunga|merak|-|dada|angin|9ae0d0,ffffff,
 senteria|Senteria|Senteriana|Senterang|s|antena|-|kepik|pipi|petir|fff0a0,ffffff,ff9a4a;d0ffd8,ffffff,7a8af0|10,8,h|m|menuntun yang tersesat, pelan tetapi pasti|guides the lost, slowly but surely
 rusali|Rusali|Rusalina|Rusaluhur|k|rusa|balon|bunga|bintik|bunga|f0c898,fff8e8,ff8ab0;c8d8f0,ffffff,b08af0|0,5|n|bunga tumbuh di jejak kakinya|flowers grow in its footprints
 donatelo|Donatelo|Donatella|Donaterang|s|bulat|-|landak|pipi|permen|b8f0d0,ffffff,ffa0c8;ffe0b0,ffffff,b088f0|15,2||duri di punggungnya ternyata meses|the spikes on its back are really sprinkles
-naganis|Naganis|Naganisa|Naganirmala|n|putri|pitaan|sayap|perut|hati|ffc0e0,fff4fa,ff5a9a;c8c0ff,ffffff,ffb84a|11,3|nl|menjaga putri, lalu ikut minum teh dengannya|guards the princess, then stays for tea`.split('\n').map(b=>b.split('|'));
+naganis|Naganis|Naganisa|Naganirmala|n|putri|pitaan|sayap|perut|hati|ffc0e0,fff4fa,ff5a9a;c8c0ff,ffffff,ffb84a|11,3|nl|menjaga putri, lalu ikut minum teh dengannya|guards the princess, then stays for tea
+mimochi|Mimochi|Mimochira|Mimochiratu|o|kelinci|bulat|pita|hati|permen|ffe4f0,ffffff,ff7ab0;e4f4ff,ffffff,7a9af0|4,15,h||pipinya melar sampai dua jengkal|its cheeks stretch as wide as two hands
+esteler|Esteler|Estelera|Estelerona|d|ceri|-|syal|biji|es|f8fff0,ffffff,ff7a9a;ffe8d0,fffaf0,7ac88a|1,s||selalu dingin di hari yang panas|stays cold on the hottest day
+klepona|Klepona|Kleponira|Kleponirwana|o|daun|-|-|bintik|daun|a8e08a,ffffff,a06a3a;ffc8dc,ffffff,8a5aa8|8,t||kaget sedikit, gulanya meletus|startle it and the sugar pops
+kunangi|Kunangi|Kunangira|Kunangirani|s|antena|bintangan|peri|dada|bintang|5a5aa0,f4f0ff,ffe87a;f8d8ff,ffffff,8af0c0|6,3,h|m|mematikan lampunya kalau kamu sudah tidur|turns its light off once you are asleep
+duyuni|Duyuni|Duyunira|Duyuniratu|i|cangkang|ikan|sirip|perut|laut|b8f0f0,ffffff,ff8ac0;f0d0ff,ffffff,5ad0c8|9,s|n|menyimpan mutiara di balik telinganya|keeps a pearl behind its ear
+balerin|Balerin|Balerina|Balerinata|u|pita|pitaan|tutu|pipi|angin|fff0f4,ffffff,ff9ac0;e8e4ff,ffffff,b07af0|t,4|l|berputar tujuh kali sebelum duduk|spins seven times before it sits
+bukuma|Bukuma|Bukumara|Bukumaraja|d|beruang|pendek|tas|perut|gelap|a87858,ffe8cc,6a9af0;d8d0c0,ffffff,ff8a7a|11,t||sudah membaca akhir cerita ini|has already read how this story ends
+serundi|Serundi|Serundila|Serundiraya|k|domba|awan|bunga|pipi|bunga|fff8f0,ffe8e0,ff9ab8;e0ffe8,ffffff,ffb04a|4,h||bulunya penuh bunga yang ia lupa petik|its wool is full of flowers it forgot it picked
+kukiso|Kukiso|Kukisora|Kukisorata|d|kucing|gulung|donat|meses|permen|e8b880,fff0d8,ff7ab0;a87058,ffe0c8,7ae0d0|15,2||menyembunyikan satu kue untukmu|always hides one cookie for you
+auroria|Auroria|Auroriana|Aurorialis|k|rubah|sembilan|kristal|bintang|es|d0f4ff,ffffff,a07af0;ffd8f4,ffffff,4ad0b0|1,3,s|nl|ekornya melukis langit utara|its tails paint the northern sky`.split('\n').map(b=>b.split('|'));
 const hxM=s=>parseInt(s,16),warna8=q=>q.split(';').map(a=>a.split(',').map(hxM));
 /* mata besar berkilau: hitam, pantulan warna, dan titik putih */
 const mtK=(x,y,z,s,ic)=>[-1,1].flatMap(q=>[[INK,q*x-s/2,y,z-.1,q*x+s/2,y+s*1.35,z+.25],[ic,q*x-s*.34,y+s*.12,z,q*x+s*.34,y+s*.55,z+.32],[0xffffff,q*x-s*.12,y+s*.72,z,q*x+s*.38,y+s*1.18,z+.36],[0xffffff,q*x-s*.4,y+s*.2,z,q*x-s*.16,y+s*.42,z+.36]]);
