@@ -7375,7 +7375,7 @@ LYR.jelajah=()=>{const pg=f=>btK((LG?'Go':'Pergi'),()=>{resume();f()},dK||pl.x>D
    Dunia disimpan di Firebase Realtime Database dengan kode 8 huruf. Pemain pertama yang masuk memegang kunci dan menjadi host;
    kunci diperbarui tiap 5 detik dan kedaluwarsa setelah 20 detik, lalu pemain lain boleh mengambil alih. Aturan di server memastikan
    hanya pemegang kunci yang bisa menyimpan. Tas dan tingkat tiap pemain tetap di peramban masing-masing. */
-let akDB='';const AKK='karang-langit-awan';try{const q=/^(localhost|127\.)/.test(location.hostname)&&new URLSearchParams(location.search).get('awan');if(q)akDB=q}catch{}
+let akDB='https://karanglangit-1f5ec-default-rtdb.asia-southeast1.firebasedatabase.app';const AKK='karang-langit-awan';try{const q=/^(localhost|127\.)/.test(location.hostname)&&new URLSearchParams(location.search).get('awan');if(q)akDB=q}catch{}
 const akA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',akR=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>akA[v%akA.length]).join(''),akTidur=t=>new Promise(o=>setTimeout(o,t)),akS=t=>{const e=$('#akSt');if(e)e.textContent=t;const l=$('#akTn');if(l)l.textContent=t};
 async function akF(k,b,o={}){const p=k,q=o.keepalive?'x-http-method-override=PATCH':'',r=await fetch(`${akDB}/dunia/${p}.json${q?'?'+q:''}`,{method:!b?'GET':o.keepalive?'POST':'PATCH',body:b?JSON.stringify(b):undefined,cache:'no-store',signal:o.keepalive?undefined:AbortSignal.timeout(o.t||15000),...(o.keepalive?{keepalive:true}:{})});if(r.status===401||r.status===403)throw'tolak';if(!r.ok)throw'gagal';return b?null:r.json()}
 const akKunci=(id,r,lepas)=>({id,t:lepas?0:{'.sv':'timestamp'},r});
