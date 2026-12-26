@@ -6733,7 +6733,7 @@ TIPS.push([(LG?/\bocean|\bland\b|bedrock|sky island|wind pillar/:/laut|daratan|b
 
 /* ---------- mode belajar: setiap pertarungan menjadi soal hitungan ----------
    Pukulan ke musuh atau dari musuh membuka soal pilihan ganda. Benar: musuh terluka. Salah atau waktu habis: pemain terluka.
-   Sesudah satu soal ada jeda qzJ detik: selama itu pertarungan berjalan biasa. Jeda 0: soal beruntun sampai musuh kalah.
+   Sesudah jawaban benar ada jeda qzJ detik: selama itu pertarungan berjalan biasa. Salah atau terlambat: soal baru langsung muncul. Jeda 0: soal beruntun sampai musuh kalah.
    Main sendiri: dunia berhenti selama soal. Main bersama: dunia jalan terus, tapi pemain yang menjawab tidak bisa terluka. */
 const QKEY='karang-langit-belajar',QJKEY='karang-langit-belajar-jeda',JDA=v=>{v=parseInt(v,10);return Number.isFinite(v)?clamp(v,0,600):30},qzAktif=()=>qzM&&!mode&&T0>=qzC,QWT=5,QNM={ubur:(LG?'Sky Jelly':'Ubur-ubur Langit'),gulma:(LG?'Weedling':'Gulma'),kerikit:(LG?'Crystal Crab':'Kerikit'),layang:(LG?'Kite Ghost':'Layang'),gemuruh:(LG?'Rumbler':'Gemuruh')};
 let qz=null,qzA=0,qzB=0,qzL='';try{qzM=clamp(+localStorage.getItem(QKEY)|0,0,3);qzJ=JDA(localStorage.getItem(QJKEY))}catch{}
@@ -6742,9 +6742,9 @@ document.body.insertAdjacentHTML('beforeend','<div id="qz" class="over hide"><di
 $('#qzX').textContent=(LG?'Run away':'Kabur');
 /* pilihan di menu */
 {const r=el('div',undefined,'row optRow');r.setAttribute('role','group');const nm=(LG?'Learning mode':'Mode belajar');r.setAttribute('aria-label',nm);r.append(el('span',nm));const k=el('p');k.id='qzK';k.style.cssText='font-size:14px;margin:6px 0 0';
-  const jr=el('div',undefined,'row optRow'),jl=el('label',undefined,'field'),ji=el('input');ji.id='qzJ';ji.type='number';ji.min=0;ji.max=600;ji.step=5;ji.inputMode='numeric';ji.value=qzJ;ji.style.width='130px';jl.append((LG?'Break between questions (seconds)':'Jeda antar soal (detik)'),ji);jr.append(jl);
+  const jr=el('div',undefined,'row optRow'),jl=el('label',undefined,'field'),ji=el('input');ji.id='qzJ';ji.type='number';ji.min=0;ji.max=600;ji.step=5;ji.inputMode='numeric';ji.value=qzJ;ji.style.width='130px';jl.append((LG?'Break after a right answer (seconds)':'Jeda setelah jawaban benar (detik)'),ji);jr.append(jl);
   ji.oninput=()=>{if(ji.value==='')return;qzJ=JDA(ji.value);qzC=Math.min(qzC,T0+qzJ);try{localStorage.setItem(QJKEY,qzJ)}catch{}};ji.onchange=()=>{if(ji.value===''){qzJ=30;try{localStorage.setItem(QJKEY,30)}catch{}}ji.value=qzJ};
-  const gbr=()=>{jr.classList.toggle('hide',!qzM);r.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===qzM));k.textContent=qzM?(LG?'Math questions pop up in fights, with 5 seconds to answer. Right: the enemy is hurt. Wrong or too slow: you are hurt. After each question the fight goes on as normal until the break is over; 0 means questions one after another. Needs Survival mode and difficulty Normal or Hard.':'Soal hitungan muncul saat bertarung, dengan waktu 5 detik. Benar: musuh terluka. Salah atau terlambat: kamu yang terluka. Sesudah tiap soal, pertarungan berjalan biasa sampai jeda habis; isi 0 untuk soal beruntun. Perlu mode Bertahan dan tingkat Biasa atau Sulit.'):''};
+  const gbr=()=>{jr.classList.toggle('hide',!qzM);r.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===qzM));k.textContent=qzM?(LG?'Math questions pop up in fights, with 5 seconds to answer. Right: the enemy is hurt. Wrong or too slow: you are hurt. After a right answer the fight goes on as normal until the break is over; 0 means questions one after another. Needs Survival mode and difficulty Normal or Hard.':'Soal hitungan muncul saat bertarung, dengan waktu 5 detik. Benar: musuh terluka. Salah atau terlambat: kamu yang terluka. Sesudah jawaban benar, pertarungan berjalan biasa sampai jeda habis; isi 0 untuk soal beruntun. Perlu mode Bertahan dan tingkat Biasa atau Sulit.'):''};
   (LG?['Off','+ and −','×','Mixed']:['Mati','+ dan −','×','Campuran']).forEach((t,i)=>{const b=el('button',t,'btn alt');b.type='button';b.setAttribute('aria-label',nm+': '+(LG?['off','addition and subtraction','multiplication','mixed']:['mati','penjumlahan dan pengurangan','perkalian','campuran'])[i]);b.onclick=()=>{qzM=i;try{localStorage.setItem(QKEY,i)}catch{}gbr()};r.append(b)});gbr();$('#menu .grafik').before(r,jr,k)}
 /* satu soal: dua bilangan 2 angka untuk + dan −, dua bilangan 1 angka untuk × */
 function soalQ(j=qzM){let a,b,t,h,s;do{const p=j===2||j===3&&Math.random()<.4;if(p){a=1+rnd(9);b=1+rnd(9);if(a===1||b===1){a=2+rnd(8);b=1+rnd(9)}h=a*b;t='×'}else{a=10+rnd(90);b=10+rnd(90);if(Math.random()<.5){h=a+b;t='+'}else{if(a<b)[a,b]=[b,a];h=a-b;t='−'}}s=`${a} ${t} ${b}`}while(s===qzL);qzL=s;
@@ -6771,15 +6771,14 @@ function lukaQz(m,d,f,by=0){if(!mobs.includes(m))return;if(!inHost()){tell({t:'q
   const K=MK[m.kind],h=m.hp-d;m.kebal=0;m.sdr=true;angka(m.x,tgh(m)+.5,m.z,String(d),'tl');burst(m.x,tgh(m),m.z,K.col,14);snd('hit');
   if(!K.rp){const k=m.kind;if(whack(m,d,0,'',by)){if(by)send(net.conns.get(by),{t:'loot',k});else loot(k)}return}
   m.goyT=Math.max(m.goyT||0,.05);rpgWhack(m,d,0,'',by);if(mobs.includes(m)&&m.hp>h){m.hp=h;m.hr=clamp(h/m.max,0,1);if(h<=0)tewas(m,by)}}
-function tutupQz(j,kab){const lepas=!$('#qz').classList.contains('hide');qz=null;qzA=T0+j;qzB=T0+.5;qzC=T0+qzJ;if(lepas)resume();if(kab)say(kab)}
+function tutupQz(j,kab){const lepas=!$('#qz').classList.contains('hide');qz=null;qzA=T0+j;qzB=T0+.5;if(lepas)resume();if(kab)say(kab)}
 function stepQz(){const q=qz,now=performance.now();if(!q)return;const dt=Math.min(.35,(now-q.w)/1000);q.w=now;if($('#qz').classList.contains('hide')){tutupQz(2);return}if(!mobs.includes(q.m)||rebah()){tutupQz(2);return}q.t-=dt;
   if(q.st==='soal'){const e=$('#qzT');e.style.width=clamp(q.t/QWT,0,1)*100+'%';e.className=q.t<2?'dkt':'';if(q.t<=0)jawabQz(-1)}
   else if(q.t<=0){if(q.st==='siap'){soalQz();return}
-    if(q.hbs){const {m,d,f2,b,n}=q;tutupQz(1.5);lukaQz(m,d,f2);if(!mobs.includes(m))toast(qzJ?(LG?'Right! Enemy defeated.':'Benar! Musuh kalah.'):(LG?`You won! ${b} of ${n} right.`:`Menang! Benar ${b} dari ${n} soal.`),'#7fe3c4');return}
-    if(qzJ){tutupQz(1.5);return}
+    if(q.hbs){const {m,d,f2,b,n}=q;tutupQz(1.5);qzC=T0+qzJ;lukaQz(m,d,f2);if(!mobs.includes(m))toast(qzJ?(LG?'Right! Enemy defeated.':'Benar! Musuh kalah.'):(LG?`You won! ${b} of ${n} right.`:`Menang! Benar ${b} dari ${n} soal.`),'#7fe3c4');return}
     /* raja: tiap tiga soal kembali bergerak sebentar supaya jurusnya tetap terasa */
     if(q.bos&&++q.r>=3){tutupQz(3,(LG?'It staggers back. Attack again!':'Ia mundur sebentar. Serang lagi!'));return}soalQz()}}
-$('#qzX').onclick=()=>{if(qz&&qz.t<QWT-.2||qz?.st!=='soal')tutupQz(5,(LG?'You got away':'Kamu berhasil kabur'))};
+$('#qzX').onclick=()=>{if(qz?.hbs){qz.t=0;return}if(qz&&qz.t<QWT-.2||qz?.st!=='soal')tutupQz(5,(LG?'You got away':'Kamu berhasil kabur'))};
 addEventListener('keydown',e=>{if(!qz||$('#qz').classList.contains('hide'))return;e.stopImmediatePropagation();if(e.code==='Tab'||(e.code==='Enter'||e.code==='Space')&&e.target.tagName==='BUTTON')return;e.preventDefault();if(e.repeat)return;const n=/^(?:Digit|Numpad)([1-4])$/.exec(e.code);if(n)jawabQz(n[1]-1);else if(e.code==='Escape')$('#qzX').click()},true);
 PRS.push(['blj1',(LG?'Quick Thinker':'Cepat Berhitung'),(LG?'Answer 10 questions right in learning mode':'Jawab 10 soal dengan benar di mode belajar'),'belajar',10],['blj2',(LG?'Math Champion':'Jagoan Hitung'),(LG?'Answer 100 questions right in learning mode':'Jawab 100 soal dengan benar di mode belajar'),'belajar',100]);
 
