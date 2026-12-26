@@ -8926,6 +8926,11 @@ RHS.push(['tlrK',(LG?'Glitter Inside':'Kilau di Dalam'),(LG?'Not every egg is an
 PRS.push(['tl1',(LG?'Hello, Little One':'Halo, Kecil'),(LG?'Hatch a monster egg':'Tetaskan satu telur monster'),'netas',1],['tl2',(LG?'Full Nursery':'Kamar Bayi Ramai'),(LG?'Hatch 10 monster eggs':'Tetaskan 10 telur monster'),'netas',10]);
 LKH.push(['netas',(LG?'Hatch a monster egg':'Tetaskan telur monster'),1,(LG?'Monsters':'Monster'),(LG?'Pick up a warm egg from a glowing nest, then care for it in the Egg Nursery (Monster page).':'Ambil telur hangat dari sarang bercahaya, lalu rawat di Kamar Telur (halaman Monster).'),null,null,'monster']);
 TIPS.push([(LG?/egg|nest|hatch|baby/i:/telur|sarang|menetas|bayi/i),(LG?'Warm nests with a pink light appear while you explore. Take the egg, then open the Egg Nursery from the Monster page or the cat cafe.':'Sarang hangat bercahaya merah muda muncul selama kamu menjelajah. Ambil telurnya, lalu buka Kamar Telur dari halaman Monster atau kafe kucing.')]);
+/* ---------- tulisan di layar tidak saling menutupi ---------- */
+{const s=document.createElement('style');s.textContent='@media(max-width:600px){#sub,#msg{width:max-content}#lok{top:39%!important;width:92vw}#toast{width:min(250px,58vw)}}@media(max-height:480px){#sub{bottom:122px;max-width:360px}#msg{max-width:320px}#toast{top:150px;font-size:12.5px;width:230px}#lok{top:20%!important;font-size:26px}}';document.head.append(s);
+const sz=()=>innerWidth<=600||innerHeight<=480,p0=toast;toast=(...a)=>{p0(...a);const h=$('#toast');while(sz()&&h.children.length>2)h.firstChild.remove()};
+const s0=say;say=t=>{s0(t);const m=$('#msg'),l=$('#lok');m.style.top=+l.style.opacity?Math.round(l.getBoundingClientRect().bottom+8)+'px':innerWidth<=600?'39%':''};
+const l0=lokasi;lokasi=(...a)=>{l0(...a);const m=$('#msg');if(+m.style.opacity)m.style.top=Math.round($('#lok').getBoundingClientRect().bottom+8)+'px'}}
 /* ---------- putaran utama ---------- */
 let last=0,saveT=0,regen=0,T0=0;
 let air=12;
