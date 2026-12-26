@@ -1,0 +1,32 @@
+{
+  "rules": {
+    "dunia": {
+      "$kode": {
+        ".read": "$kode.length === 8",
+        "kunci": {
+          ".write": "$kode.length === 8 && (!data.exists() || data.child('id').val() === newData.child('id').val() || data.child('t').val() < now - 20000)",
+          ".validate": "newData.hasChildren(['id', 't', 'r'])",
+          "id": { ".validate": "newData.isString() && newData.val().length === 16" },
+          "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
+          "r": { ".validate": "newData.isString() && newData.val().length <= 5" },
+          "$lain": { ".validate": false }
+        },
+        "info": {
+          ".write": "$kode.length === 8 && newData.exists() && (newData.parent().child('kunci/t').val() === now || newData.parent().child('kunci/t').val() === 0) && (!data.parent().child('kunci').exists() || data.parent().child('kunci/id').val() === newData.parent().child('kunci/id').val())",
+          "n": { ".validate": "newData.isString() && newData.val().length <= 24" },
+          "v": { ".validate": "newData.isNumber()" },
+          "$lain": { ".validate": false }
+        },
+        "isi": {
+          ".write": "$kode.length === 8 && newData.exists() && (newData.parent().child('kunci/t').val() === now || newData.parent().child('kunci/t').val() === 0) && (!data.parent().child('kunci').exists() || data.parent().child('kunci/id').val() === newData.parent().child('kunci/id').val())",
+          ".validate": "newData.isString() && newData.val().length < 8000000"
+        },
+        "susul": {
+          ".write": "$kode.length === 8 && data.parent().child('kunci/id').val() === newData.parent().child('kunci/id').val()",
+          ".validate": "newData.isString() && newData.val().length < 60000"
+        },
+        "$lain": { ".validate": false }
+      }
+    }
+  }
+}
