@@ -1634,7 +1634,7 @@ function buildChunk(ci){meshed.add(ci);const cx=kx(ci)*CS,cz=kz(ci)*CS,P=[],U=[]
   if(!w){w=new T.Mesh(h,real?watR:wat);w.layers.set(3);waters.set(ci,w);scene.add(w)}else{w.geometry.dispose();w.geometry=h}h.computeBoundingSphere()}
 /* blok di petak yang belum dimuat cukup dicatat; dipasang saat petaknya dibuat */
 function catatJauh(x,y,z,b){catat(x,y,z,b);if(!(b&&(BL[b].base===F.STOR||BL[b].base===F.CHESTO)))boxes.delete([x,y,z].join())}
-const kotor=(X,Z)=>{const k=ck(X,Z);if(meshed.has(k))dirty.add(k)},segera=(X,Z)=>{const k=ck(X,Z);if(meshed.has(k)){dirty.delete(k);buildChunk(k)}};
+const kotor=(X,Z)=>{const k=ck(X,Z);if(meshed.has(k))dirty.add(k)},segera=(X,Z)=>{const k=ck(X,Z);if(!meshed.has(k))return;if(tundaB){dirty.add(k);return}dirty.delete(k);buildChunk(k)};let tundaB=false;
 /* beberapa blok sekaligus dengan satu kali hitung cahaya, untuk aliran air */
 function setBlocks(l){l=l.filter(q=>inB(q[0],q[1],q[2])?get(q[0],q[1],q[2])!==G_.DASAR:(catatJauh(...q),false));if(l.length<2){for(const q of l)setBlock(...q);return}let a=1e9,b=-1e9,c=1e9,d=-1e9,flat=true;for(const [x,y,z,v] of l){const i=I(x,y,z),o=vox[i];vox[i]=v;catat(x,y,z,v);onSet(i,o,v);if(cost(o)!==cost(v)||(o?BL[o].e:0)!==(v?BL[v].e:0)||(o&&BL[o].opaque)||(v&&BL[v].opaque))flat=false;a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,z);d=Math.max(d,z)}
   const kena=new Set(l.map(q=>ck(q[0]>>4,q[2]>>4)));if(flat){for(const k of kena)segera(kx(k),kz(k));return}
@@ -9162,6 +9162,8 @@ RHS.push(['ptS',(LG?'Perfect Host':'Tuan Rumah Sempurna'),(LG?'Serve four guests
 PRS.push(['pt1',(LG?'Tea Time':'Waktunya Minum Teh'),(LG?'Finish 2 rounds of the tea party':'Selesaikan 2 babak pesta teh'),'tehB',2],['pt2',(LG?'Elephant Memory':'Ingatan Gajah'),(LG?'Finish 7 rounds of the tea party':'Selesaikan 7 babak pesta teh'),'tehB',7]);
 LKH.push(['pestaT',(LG?'Host a tea party':'Adakan pesta teh'),1,(LG?'Relax':'Santai'),(LG?'Remember the orders and serve the guests. Open it from "What shall we play today?".':'Ingat pesanan lalu layani para tamu. Buka dari "Main apa hari ini?".'),null,null,'monster']);
 TIPS.push([(LG?/tea|party|guest/i:/teh|pesta|tamu/i),(LG?'At the Tea Party, say the orders out loud. It really helps you remember.':'Di Pesta Teh, ucapkan pesanannya keras-keras. Itu benar-benar membantu mengingat.')]);
+/* ---------- perubahan blok oleh warga dan tanaman dibangun ulang bergiliran, bukan seketika ---------- */
+{const m0=stepMobs,c0=stepCrops,D=(f,a)=>{tundaB=true;try{return f(...a)}finally{tundaB=false}};stepMobs=(...a)=>D(m0,a);stepCrops=(...a)=>D(c0,a)}
 /* ---------- putaran utama ---------- */
 let last=0,saveT=0,regen=0,T0=0;
 let air=12;
