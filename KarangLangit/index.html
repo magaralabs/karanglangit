@@ -10553,23 +10553,37 @@ function ngobrol66(w){const q=ing66(w.i),g=k=>RIAS[RK[k]][3][w.sk[RK[k]]][1],hr=
     P.push([LG?'Bye!':'Dadah!',null]);return P};
   if(q[2]!==hr){q[2]=hr;q[0]=Math.min(100,q[0]+4);beriBt(2,1);gain(2);catat2('sapa66');simpanNanti()}
   dialog(nd((akr66(w.i)?SA66:SP66)[rnd(akr66(w.i)?SA66.length:SP66.length)](nama),pil()))}
-/* musuh yang sedang bertarung dengan pemain; monster liar yang bisa dijinakkan dan makhluk netral tidak diganggu */
-const musuh66=m=>{const K=MK[m.kind];return K.rp&&!K.tk&&!K.mon&&!K.rx&&m.hp>0&&!(m.kebal>0)};
-let lw66=0,fN66=0,adu66=0;
-function lawan66(){let b=null,bd=16;if(qzM&&T0>=qzC||mode||!playing)return null;for(const m of mobs)if(musuh66(m)&&(m.marah>0&&(m.hr??1)<1||m.id===kunciM)&&Math.abs(m.y-pl.y)<7){const d=Math.hypot(m.x-pl.x,m.z-pl.z);if(d<bd){bd=d;b=m}}return b}
-function pukul66(w,m){const pn=w.kl===1,n=Math.max(1,Math.round((m.max||10)*(m.boss?.006:.055)*(w.ikut>0?1.25:1)));w.hit=1;
-  const hsl=()=>{if(!mobs.includes(m))return;burst(m.x,tgh(m),m.z,'#fff2b0',5);if(!inHost()){tell({t:'hit',i:m.id,d:n,k:0,e:'',g:3});return}angka(m.x,tgh(m)+.4,m.z,n,'sm');rpgWhack(m,n,0,'',-66)};
+/* musuh apa pun yang bisa dilukai pemain; teman, warga, dan monster yang bisa dijinakkan tidak diganggu */
+const musuh66=m=>{const K=MK[m.kind];return!!K.col&&!K.tk&&!K.mon&&!K.rx&&(m.hp>0||!inHost())&&!(m.kebal>0)};
+let lw66=0,dk66=0,fN66=0,adu66=0;const kn66={id:0,t:-99};/* sasaran terakhir: yang dipukul pemain atau yang memukul pemain */
+const tdi66=id=>{if(id){kn66.id=id;kn66.t=T0;iT66=0}};
+{const f0=foeHit,h0=hurtFrom,r0=kenaRx;foeHit=(m,...a)=>{if(playing&&musuh66(m))tdi66(m.id);return f0(m,...a)};hurtFrom=(n,w,x,z,id)=>{if(id&&mobs.some(m=>m.id===id&&musuh66(m)))tdi66(id);return h0(n,w,x,z,id)};kenaRx=(m,d,by=0)=>{if(!by||by===1)tdi66(m.id);return r0(m,d,by)}}
+const ujian66=()=>qzM&&!mode&&T0>=qzC;
+function lawan66(){if(!playing||qz)return null;let b=null,bd=16;for(const m of mobs){if(Math.abs(m.y-pl.y)>9)continue;const d=Math.hypot(m.x-pl.x,m.z-pl.z),kn=m.id===kn66.id&&T0-kn66.t<8;if(kn&&d<26&&(musuh66(m)||MK[m.kind].rx&&m.marah>0))return m;if(d<bd&&musuh66(m)&&(m.marah>0&&(m.hr??1)<1||m.id===kunciM)){bd=d;b=m}}return b}
+/* yang sedang main bareng juga menghadang musuh yang baru mendekat */
+function dekat66(){if(!playing||qz||calm())return null;let b=null,bd=12;for(const m of mobs)if(musuh66(m)&&Math.abs(m.y-pl.y)<6&&!((m.kind==='patung'||m.kind==='petipalsu')&&!m.bgn)){const d=Math.hypot(m.x-pl.x,m.z-pl.z);if(d<bd){bd=d;b=m}}return b}
+function pukul66(w,m){const K=MK[m.kind],pn=w.kl===1,br=w.ikut>0;let n=Math.max(1,Math.round((m.max||K.hp||10)*(m.boss||K.boss||K.rx?.008:br?.065:.05)));w.hit=1;
+  const hsl=()=>{if(!mobs.includes(m)||qz)return;burst(m.x,tgh(m),m.z,'#fff2b0',6);if(!inHost()){tell({t:'hit',i:m.id,d:n,k:0,e:'',g:3});return}
+    /* di mode belajar pukulan terakhir disisakan untuk pemain yang menjawab soal; raksasa tidak pernah dijatuhkan petualang */
+    if(ujian66()||K.rx)n=Math.min(n,Math.floor(m.hp)-1);if(n<1)return;angka(m.x,tgh(m)+.4,m.z,n,'sm');if(K.rx){m.hp-=n;return}if(whack(m,n,0,'',-66))loot(m.kind)};
   if(pn){const x=w.x,y=w.y+1.4,z=w.z,L=6;for(let i=1;i<=L;i++)nanti(i*.035,()=>burst(mix(x,m.x,i/L),mix(y,tgh(m),i/L),mix(z,m.z,i/L),'#ffe9b0',1));nanti(.24,hsl)}else nanti(.16,hsl)}
-function pikir66(w,dt,f){const dx=pl.x-w.x,dz=pl.z-w.z,d=Math.hypot(dx,dz),dy=Math.abs(pl.y-w.y);w.mc-=dt;w.cS-=dt;w.hid-=dt;w.t-=dt;
+/* tempat jalan masing-masing: kiri belakang dan kanan belakang pemain */
+const slot66=w=>{let k=0;for(const a of pl66){if(a===w)break;if(a.ikut>0)k++}return k};
+function tujuan66(w){const k=slot66(w),s=Math.sin(bdY()),c=Math.cos(bdY()),q=k&1?1.7:-1.7,b=1.7+(k>>1)*1.6;return[pl.x+s*b+c*q,pl.z+c*b-s*q]}
+function pindah66(w,x,z,y0){const y=lantai66(x,z,y0,6);if(y===null)return false;burst(w.x,w.y+1,w.z,'#bfeaff',8);w.x=flr(x)+.5;w.y=y;w.z=flr(z)+.5;w.vy=0;w.mt=0;burst(w.x,w.y+1,w.z,'#bfeaff',10);return true}
+/* tidak ada yang boleh berdiri di titik yang sama */
+const geser66=(o,dx,dz)=>{const x=o.x+dx,z=o.z+dz,y=flr(o.y+.1);if(!solid(flr(x),y,flr(z))&&!solid(flr(x),y+1,flr(z))){o.x=x;o.z=z}};
+function renggang66(dt){const L=[];for(const w of pl66){L.push([w,.62,1]);if(w.pet)L.push([w.pet,.42,1])}L.push([pl,.55,0]);const k=Math.min(1,dt*10);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const [a,ra,ga]=L[i],[b,rb,gb]=L[j];if(Math.abs(a.y-b.y)>1.7)continue;let x=b.x-a.x,z=b.z-a.z,d=Math.hypot(x,z);const r=ra+rb;if(d>=r)continue;if(d<.02){const h=i*2.4+j;x=Math.cos(h);z=Math.sin(h);d=1;geser66(a,-x*.05,-z*.05);if(gb)geser66(b,x*.05,z*.05);continue}const p=(r-d)*k/(ga+gb)/d;if(ga)geser66(a,-x*p,-z*p);if(gb)geser66(b,x*p,z*p)}}
+function pikir66(w,dt,f){if(!f&&w.ikut>0&&dk66&&mobs.includes(dk66))f=dk66;const dx=pl.x-w.x,dz=pl.z-w.z,d=Math.hypot(dx,dz),dy=Math.abs(pl.y-w.y);w.mc-=dt;w.cS-=dt;w.hid-=dt;w.t-=dt;
   if(w.ikut>0&&(w.ikut-=dt)<=0){w.ikut=0;ing66(w.i)[0]=Math.min(100,ing66(w.i)[0]+6);kata66(w,LG?'That was fun! See you around!':'Seru banget! Sampai ketemu lagi, ya!',4)}
   /* membantu bertarung: satu kali undian untuk tiap pertarungan */
-  if(f&&d<26&&dy<8){if(w.fk!==fN66){w.fk=fN66;w.bantu=w.ikut>0||Math.random()<[.45,.65,.85][akr66(w.i)];w.jd=.4+Math.random()*1.4;w.sb=0}}else if(!f){if(w.tr){w.tr=0;if(w.sb){kata66(w,MN66,3);w.emo=1.6;const q=ing66(w.i);q[0]=Math.min(100,q[0]+2);catat2('bantu66')}}w.bantu=0}
-  if(w.bantu&&f&&(w.jd-=dt)<0){if(!w.tr)kata66(w,MB66,2.4);w.tr=f.id;const fx1=f.x-w.x,fz=f.z-w.z,fd=Math.hypot(fx1,fz),jr=w.kl===1?9:1.5+jr2(f);w.dir=Math.atan2(fx1,fz);if(fd>jr){w.sp=4.6;w.jl=1}else{w.jl=0;if(w.mc<0&&Math.abs(f.y-w.y)<5){w.mc=1.15+Math.random()*.5;w.sb=1;pukul66(w,f)}}
+  if(f&&d<26&&dy<8){if(w.fk!==fN66||w.ikut>0&&!w.bantu){w.fk=fN66;w.bantu=w.ikut>0||!ujian66()&&Math.random()<[.45,.65,.85][akr66(w.i)];w.jd=(w.ikut>0?.1:.4)+Math.random()*(w.ikut>0?.4:1.4);w.sb=0}}else if(!f){if(w.tr){w.tr=0;if(w.sb){kata66(w,MN66,3);w.emo=1.6;const q=ing66(w.i);q[0]=Math.min(100,q[0]+2);catat2('bantu66')}}w.bantu=0}
+  if(w.bantu&&f&&(w.jd-=dt)<0){if(!w.tr)kata66(w,MB66,2.4);w.tr=f.id;const fx1=f.x-w.x,fz=f.z-w.z,fd=Math.hypot(fx1,fz),jr=w.kl===1?9:1.5+jr2(f);if(w.mt>1.4||fd>30){const a=pl66.indexOf(w)*2.1;if(!pindah66(w,f.x+Math.cos(a)*jr*.8,f.z+Math.sin(a)*jr*.8,Math.min(f.y,pl.y+3)))w.mt=0}if(fd>jr){/* datang dari sisi yang berbeda-beda */const a=Math.atan2(w.x-f.x,w.z-f.z)+(pl66.indexOf(w)&1?.5:-.5)*(fd<6?1:.3),r=jr*.75;w.dir=Math.atan2(f.x+Math.sin(a)*r-w.x,f.z+Math.cos(a)*r-w.z);w.sp=w.ikut>0?6:4.8;w.jl=1}else{w.dir=Math.atan2(fx1,fz);w.jl=0;w.mt=0;if(w.mc<0&&Math.abs(f.y-w.y)<7){w.mc=(w.ikut>0?.85:1.15)+Math.random()*.4;w.sb=1;pukul66(w,f)}}
     if(w.kl===2&&(w.sm=(w.sm||0)-dt)<0&&pl.hp>0&&pl.hp<mxHp*.6&&d<12){w.sm=11;pl.hp=Math.min(mxHp,pl.hp+Math.max(2,mxHp*.12));drawHp();burst(pl.x,pl.y+1,pl.z,'#9ff0b0',16);kata66(w,LG?'Here, feel better!':'Ini, biar sehat lagi!',2.4)}return}
   /* menyapa saat berpapasan */
   if(w.s!=='sapa'&&w.cS<0&&d<6.5&&dy<3&&!w.ikut){w.s='sapa';w.hT=3.4;w.cS=75+Math.random()*60;const a=akr66(w.i),L=a?SA66:SP66,t=L[rnd(L.length)](aku66());kata66(w,t,4);suaraB(w.nm,t);w.lb=2}
   if(w.s==='sapa'){w.jl=0;w.dir=Math.atan2(dx,dz);if((w.hT-=dt)<0){w.s='jalan';w.t=0}return}
-  if(w.ikut>0){if(d>34||dy>12&&!pl.fly||w.mt>4){const a=pl.yaw+(w.i&1?1:-1)*.7,x=pl.x+Math.sin(a)*2.6,z=pl.z+Math.cos(a)*2.6,y=lantai66(x,z,pl.y,5);w.mt=0;if(y!==null){burst(w.x,w.y+1,w.z,'#bfeaff',8);w.x=flr(x)+.5;w.y=y;w.z=flr(z)+.5;w.vy=0;burst(w.x,w.y+1,w.z,'#bfeaff',10)}}const s=3+(w.i%3)*.5;w.dir=Math.atan2(dx,dz);w.jl=d>s?1:0;w.sp=d>8?6:4;return}
+  if(w.ikut>0){const [tx,tz]=tujuan66(w),ex=tx-w.x,ez=tz-w.z,e=Math.hypot(ex,ez);if(d>30||dy>9&&!pl.fly||w.mt>2.5)if(!pindah66(w,tx,tz,pl.y))w.mt=0;if(w.jl?e<.5:e<1.5){w.jl=0;if(d<5)w.dir=bdY()+Math.PI}else{w.jl=1;w.dir=Math.atan2(ex,ez);w.sp=e>7?7:e>2.5?5:3}return}
   if(w.hid<0){if(!w.pg){w.pg=1;kata66(w,DD66,3);w.lb=2.4;w.t=3}w.jl=0;if(w.t<0){burst(w.x,w.y+1,w.z,'#bfeaff',22);hapus66(w)}return}
   if(w.t<0||w.mt>1){w.mt=0;const r=Math.random();w.t=3+Math.random()*6;if(r<.16){w.jl=0;w.s='duduk';w.t+=5}else if(r<.28){w.jl=0;w.s='jalan';w.emo=2}else if(r<.4){w.jl=0;w.s='jalan'}else{w.s='jalan';w.jl=1;w.sp=1.9+hs66(w.i,11)*1.1;
     /* sesekali rutenya melewati pemain, supaya memang berpapasan */
@@ -10586,10 +10600,10 @@ function gerak66(w,dt){const x0=w.x,z0=w.z,st=walk(w,dt,w.jl?w.sp:0,!w.tr);const
 const batas66=()=>[0,TOUCH?2:3,TOUCH?4:7][n66>5?2:n66?1:0];
 function lahir66(){const di=Math.random()*6.28,r=24+Math.random()*24,x=pl.x+Math.cos(di)*r,z=pl.z+Math.sin(di)*r,y=lantai66(x,z,pl.y,16);if(y===null)return null;const kos=[];for(let i=0;i<NM66.length;i++)if(!pl66.some(w=>w.i===i))kos.push(i);/* teman lama lebih sering muncul */const tm=kos.filter(akr66),i=tm.length&&Math.random()<.35?tm[rnd(tm.length)]:kos[rnd(kos.length)];return buat66(i,flr(x)+.5,y,flr(z)+.5)}
 function step66(dt){if(!playing)return;const luar=dK||pl.x>DX0-200||kmr;if(luar||!batas66()){if(pl66.length)for(const w of pl66.slice())hapus66(w);return}
-  if((iT66-=dt)<0){iT66=.2;const m=lawan66();if(m){if(!lw66||T0-adu66>4)fN66++;lw66=m;adu66=T0}else if(T0-adu66>1.2)lw66=0;else if(lw66&&!mobs.includes(lw66))lw66=0}
+  if((iT66-=dt)<0){iT66=.2;dk66=pl66.some(w=>w.ikut>0)?dekat66():0;const m=lawan66();if(m){if(!lw66||T0-adu66>4)fN66++;lw66=m;adu66=T0}else if(T0-adu66>1.2)lw66=0;else if(lw66&&!mobs.includes(lw66))lw66=0}
   if((tS66-=dt)<0){tS66=3+Math.random()*4;if(pl66.length<batas66()&&!pl.fly)for(let k=0;k<6;k++)if(lahir66())break}
   if((tC66-=dt)<0){tC66=80+Math.random()*90;if(ck66){const a=data66(rnd(NM66.length));chatLine(`[${LG?'World':'Dunia'}] ${a.nm}:`,CU66[rnd(CU66.length)](a))}}
-  for(const w of pl66.slice()){if(Math.hypot(w.x-pl.x,w.z-pl.z)>92||Math.abs(w.y-pl.y)>60||w.y<dasarJ(w.x)||!inB(flr(w.x),flr(w.y),flr(w.z))){if(!(w.ikut>0)){hapus66(w);continue}}pikir66(w,dt,lw66&&mobs.includes(lw66)?lw66:null);if(pl66.includes(w)&&!gerak66(w,dt))hapus66(w)}}
+  for(const w of(renggang66(dt),pl66.slice())){if(Math.hypot(w.x-pl.x,w.z-pl.z)>92||Math.abs(w.y-pl.y)>60||w.y<dasarJ(w.x)||!inB(flr(w.x),flr(w.y),flr(w.z))){if(!(w.ikut>0)){hapus66(w);continue}}pikir66(w,dt,lw66&&mobs.includes(lw66)?lw66:null);if(pl66.includes(w)&&!gerak66(w,dt))hapus66(w)}}
 {const p0=stepTantangan;stepTantangan=dt=>{p0(dt);step66(dt)}}
 barisOpsi(LG?'NPC adventurers':'Petualang NPC','petualang',[[LG?'Off':'Mati',0],[LG?'A few':'Sedikit',3],[LG?'Lively':'Ramai',7]],7,v=>n66=v);
 barisOpsi(LG?'NPC world chat':'Obrolan dunia NPC','petualangchat',[[LG?'Off':'Mati',0],[LG?'On':'Nyala',1]],1,v=>ck66=v);
