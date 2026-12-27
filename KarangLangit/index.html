@@ -9849,7 +9849,7 @@ const HL58=TOUCH?[.42,.8,1.6]:[.27,.55,1.3],hh58=(k,t)=>+(HL58[t]*16/RXS[k].s).t
 for(const k of RXK)BUILD[k]=(g,m)=>{const R1=RXS[k],n=(m.v&7)%R1.ct.length;m.b58=[];const P=(s,p)=>{const e=mesh(geo58(k,s,n,hh58(k,2)),VM58);e.position.set(p[0]/16,p[1]/16,p[2]/16);g.add(e);m.b58.push([e,s,2]);return e};P('b',[0,0,0]);m.head=P('h',R1.hp0);m.legs=R1.lp.map(p=>P('l',p));m.ekor=R1.t?P('t',R1.tp):null;m.lgn=R1.a?[-1,1].map(s=>P('a',[R1.ap[0]*s,R1.ap[1],R1.ap[2]])):null;m.syp=R1.w?[-1,1].map(s=>{const e=P('w',[R1.wp[0]*s,R1.wp[1],R1.wp[2]]);if(s<0)e.rotation.z=Math.PI;return e}):null;m.n58=n;g.scale.setScalar(R1.s)};
 /* bentuk halus dipahat beberapa milidetik tiap gambar, yang terdekat dulu; selama itu bentuk yang lebih kasar tetap tampil */
 let krj58=null,mau58=null;
-function halus58(m,semua){const d=Math.hypot(m.x-cam.position.x,m.y-cam.position.y,m.z-cam.position.z)-Math.sqrt(RXS[m.kind].r),t=semua?0:d<62?0:d<150?1:2;for(const q of m.b58){if(q[2]===t)continue;const h=hh58(m.kind,t),id=m.kind+m.n58+q[1]+h;if(!GB58[id]&&!semua){if(!mau58||d<mau58.d)mau58={d,id,a:[m.kind,q[1],m.n58,h]};continue}q[0].geometry=geo58(m.kind,q[1],m.n58,h);q[2]=t}}
+function halus58(m,semua,pas){const d=pas?0:Math.hypot(m.x-cam.position.x,m.y-cam.position.y,m.z-cam.position.z)-Math.sqrt(RXS[m.kind].r),t=semua?0:d<62?0:d<150?1:2;for(const q of m.b58){if(q[2]===t)continue;const h=hh58(m.kind,t),id=m.kind+m.n58+q[1]+h;if(!GB58[id]&&!semua){if(!mau58||d<mau58.d)mau58={d,id,a:[m.kind,q[1],m.n58,h]};continue}q[0].geometry=geo58(m.kind,q[1],m.n58,h);q[2]=t}}
 function pahat58(ms=TOUCH?4:5){if(!krj58&&mau58)krj58=geoB58(...mau58.a);mau58=null;if(!krj58)return;const t=performance.now();while(performance.now()-t<ms)if(krj58.next().done){krj58=null;return}}
 {const p0=poseRx;poseRx=(m,t)=>{p0(m,t);if(m.g.visible&&m.b58)halus58(m)};const s0=stepSky;stepSky=()=>{s0();pahat58()}}
 /* tabrakan memakai bentuk yang sama, dirapatkan menjadi balok-balok */
@@ -10000,7 +10000,7 @@ let jd=null;
  const gr=e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5};addEventListener('pointermove',gr);
  const gbr=ms=>{const dt=Math.min(.05,(ms-t0)/1000||0);t0=ms;if(!diam)tt+=dt;const t=tt;
   if(tk[0].b.parent&&kS!==skin.join()){kS=skin.join();dress(tk[0],skin)}
-  D.position.y=Math.sin(t*.55)*.35;at.offset.y=t*1.3%1;geser(t);
+  halus58(br,false,true);halus58(pt,false,true);pahat58();D.position.y=Math.sin(t*.55)*.35;at.offset.y=t*1.3%1;geser(t);
   br.head.rotation.x=.06+Math.sin(t*.8)*.05;br.head.rotation.y=Math.sin(t*.45)*.2;if(br.ekor)br.ekor.rotation.y=Math.sin(t*.9)*.22;br.g.position.y=Math.abs(Math.sin(t*.8))*.06;
   tk.forEach((o,i)=>{poseBody(o,t+i*1.7,0,4,0,0);o.b.position.set(0,0,0);o.b.rotation.set(0,Math.PI,0);const a=o.arms[i?0:1];a.rotation.x=-2.75;a.rotation.z=(i?-1:1)*(.35+Math.sin(t*5.2+i)*.28);if(o.head)o.head.rotation.y=(i?.35:-.25)+Math.sin(t*.7+i)*.18});
   {const a=t*.32,G=pt.g;G.position.set(Math.cos(a)*19+2,15+Math.sin(t*.6)*1.6,Math.sin(a)*13-7);G.rotation.y=-a;G.rotation.z=-.22;pt.syp?.forEach((e,i)=>{const w=.12+Math.sin(t*3.4)*.4;e.rotation.z=i?w:Math.PI-w})}
