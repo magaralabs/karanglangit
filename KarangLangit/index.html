@@ -9737,18 +9737,21 @@ HLM[1][1].push(['raksasa',(LG?'Giants':'Makhluk Raksasa'),(LG?'Giants you have m
 const RXC={};for(const k of RXK){const R1=RXS[k],q=R1.ct[0],L=[],t=(l,p,o)=>{for(const [,a,b,c,d,e,f] of l)if((d-a)*(e-b)*(f-c)>=12)L.push({a:a+p[0],b:b+p[1]-(o==='k'?7:0),c:c+p[2],d:d+p[0],e:e+p[1],f:f+p[2],o})};
   t(R1.b(q),[0,0,0],'b');for(const p of R1.lp)t(R1.l(q),p,'k');t(R1.h(q),R1.hp0,'h');if(R1.t)t(R1.t(q),R1.tp,'t');if(R1.a)for(const s of [-1,1])t(R1.a(q),[R1.ap[0]*s,R1.ap[1],R1.ap[2]],'a');RXC[k]={L,R:Math.max(...L.map(b=>Math.hypot(Math.max(-b.a,b.d),Math.max(-b.c,b.f))))}}
 const rxTd=m=>m.ps===5?-RXS[m.kind].s*RXS[m.kind].lp[0][1]/16*.62:0;
-let rxP=0,rxL=null;
+/* rxP: raksasa yang sedang dipijak. rxA: raksasa yang baru saja dilompati, tetap membawa pemain sampai mendarat lagi. rxL: letak pemain menurut badan raksasa */
+let rxP=0,rxA=0,rxAt=0,rxL=null;
 function tabrakRx(dt){let pijak=0;if(pl.x<DX0-500&&!pl.ride&&!pl.kapal&&!pl.sit&&!rxN&&!kt18&&!fs20&&pl.hp>0)for(const m of mobs){const K=MK[m.kind];if(!K.rx)continue;const R1=RXS[m.kind],C=RXC[m.kind],q=R1.s/16,dx=pl.x-m.x,dz=pl.z-m.z;if(Math.hypot(dx,dz)>C.R*q+1)continue;
-  const c=Math.cos(m.dir),n=Math.sin(m.dir),y0=m.y+rxTd(m),r=.36/q,kaki=(pl.y-y0)/q,kpl=(pl.y+1.75-y0)/q;let u=(dx*c-dz*n)/q,v=(dx*n+dz*c)/q,top=-1e9,kena=0;
-  for(const b of C.L){if(kpl<=b.b||kaki>=b.e||u<=b.a-r||u>=b.d+r||v<=b.c-r||v>=b.f+r)continue;if(b.o==='h'&&m.mk>.3||b.o==='k'&&m.ps===5)continue;
+  const c=Math.cos(m.dir),n=Math.sin(m.dir),y0=m.y+rxTd(m),r=.36/q,kaki=(pl.y-y0)/q,kpl=(pl.y+1.75-y0)/q;const tmp=rxP===m.id&&pl.vy<=.01&&!(pl.fly&&act.jump);let u=(dx*c-dz*n)/q,v=(dx*n+dz*c)/q,top=-1e9,kena=0;
+  for(const b of C.L){if(kpl<=b.b||kaki>=b.e+(tmp?.7/q:0)||u<=b.a-r||u>=b.d+r||v<=b.c-r||v>=b.f+r)continue;if(b.o==='h'&&m.mk>.3||b.o==='k'&&m.ps===5)continue;
     if(kaki>b.e-.9/q&&pl.vy<=.01&&b.o!=='k'){top=Math.max(top,b.e);continue}
     if(kpl-b.b<.4/q&&pl.vy>0&&b.o!=='k'){pl.vy=0;pl.y=y0+b.b*q-1.76;continue}
     const e=[u-b.a+r,b.d+r-u,v-b.c+r,b.f+r-v],i=e.indexOf(Math.min(...e));if(i===0)u-=e[0];else if(i===1)u+=e[1];else if(i===2)v-=e[2];else v+=e[3];kena=1}
-  if(kena){let X=(u*c+v*n)*q-dx,Z=(-u*n+v*c)*q-dz;const l=Math.hypot(X,Z);if(l>1e-5){const mx=Math.max(.13,Math.hypot(pl.vx,pl.vz)*dt*1.4),k=Math.min(1,mx/l),nx=X/l,nz=Z/l,s=pl.vx*nx+pl.vz*nz;if(!hits(pl.x+X*k,pl.y,pl.z+Z*k)){pl.x+=X*k;pl.z+=Z*k}else if(!hits(pl.x+X*k,pl.y,pl.z))pl.x+=X*k;else if(!hits(pl.x,pl.y,pl.z+Z*k))pl.z+=Z*k;
+  if(kena&&!(rxP===m.id&&Math.hypot(act.f,act.s)<.1)){let X=(u*c+v*n)*q-dx,Z=(-u*n+v*c)*q-dz;const l=Math.hypot(X,Z);if(l>1e-5){const mx=Math.max(.13,Math.hypot(pl.vx,pl.vz)*dt*1.4),k=Math.min(1,mx/l),nx=X/l,nz=Z/l,s=pl.vx*nx+pl.vz*nz;if(!hits(pl.x+X*k,pl.y,pl.z+Z*k)){pl.x+=X*k;pl.z+=Z*k}else if(!hits(pl.x+X*k,pl.y,pl.z))pl.x+=X*k;else if(!hits(pl.x,pl.y,pl.z+Z*k))pl.z+=Z*k;
       if(s<0){pl.vx-=nx*s;pl.vz-=nz*s;if(s<-2.5&&T0>(m.tbT||0)){m.tbT=T0+4;geram(m,.55)}}}}
-  if(top>-1e8){const y=y0+top*q+.002;if(!hits(pl.x,y,pl.z)){pl.y=y;pl.vy=0;pl.ground=true;pl.glide=false;pijak=m.id;const a=pl.x-m.x,b=pl.z-m.z;rxL=[a*c-b*n,a*n+b*c]}}}
+  if(top>-1e8){const y=y0+top*q+.002;if(tmp||!hits(pl.x,y,pl.z)){if(pl.fly&&act.down)pl.fly=false;pl.y=y;pl.vy=0;pl.ground=true;pl.glide=false;pijak=m.id;const a=pl.x-m.x,b=pl.z-m.z;rxL=[a*c-b*n,a*n+b*c,pl.y-y0,m.dir]}}}
+  if(!pijak&&rxP&&!pl.fly&&!pl.ground){rxA=rxP;rxAt=1.8}if(pijak||pl.ground||pl.fly||(rxAt-=dt)<0)rxA=0;if(rxA){const m=mobs.find(q=>q.id===rxA);if(m){const c=Math.cos(m.dir),n=Math.sin(m.dir),a=pl.x-m.x,b=pl.z-m.z;rxL=[a*c-b*n,a*n+b*c,0,m.dir]}else rxA=0}
   rxP=pijak}
-{const p0=stepPlayer;stepPlayer=dt=>{if(rxP){const m=mobs.find(q=>q.id===rxP);if(m&&rxL){const c=Math.cos(m.dir),n=Math.sin(m.dir),x=m.x+rxL[0]*c+rxL[1]*n,z=m.z-rxL[0]*n+rxL[1]*c;if(Math.hypot(x-pl.x,z-pl.z)<3&&!hits(x,pl.y,z)){pl.x=x;pl.z=z}}}p0(dt);tabrakRx(dt)}}
+/* sesudah raksasa bergerak, pemain di punggungnya ikut berpindah, naik turun, dan berputar pada saat yang sama */
+{const p0=stepPlayer,s0=stepMobs;stepPlayer=dt=>{p0(dt);tabrakRx(dt)};stepMobs=(dt,...a)=>{s0(dt,...a);const id=rxP||rxA;if(!id||!rxL)return;const m=mobs.find(q=>q.id===id);if(!m||pl.hp<=0){rxP=rxA=0;return}const c=Math.cos(m.dir),n=Math.sin(m.dir),x=m.x+rxL[0]*c+rxL[1]*n,z=m.z-rxL[0]*n+rxL[1]*c;if(Math.hypot(x-pl.x,z-pl.z)>6){rxP=rxA=0;return}if(rxP||!hits(x,pl.y,z)){pl.x=x;pl.z=z}if(rxP)pl.y=m.y+rxTd(m)+rxL[2];const d=m.dir-rxL[3];rxL[3]=m.dir;pl.yaw+=d;badY+=d;/* tunggangan yang dinaiki ikut pindah pada saat yang sama */const k=pl.mount&&mobs.find(q=>q.id===pl.mount);if(k){k.x=pl.x;k.y=pl.y;k.z=pl.z;k.dir=bdY()+Math.PI;k.g.position.set(k.x,k.y,k.z);k.g.rotation.y=k.dir}}}
 
 /* ---------- geraman raksasa ----------
    Dua gergaji rendah dan desis napas, digetarkan kasar lalu dilewatkan ke rongga mulut. [nada, lama, mulut, kasar] */
