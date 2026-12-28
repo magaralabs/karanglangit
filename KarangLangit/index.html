@@ -2134,8 +2134,8 @@ matR.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
 /* Air: ombak dari derau bergerak. Mode realistis menambah pembiasan, serapan warna menurut kedalaman, kaustik, buih tepi, dan pantulan layar. */
 const WU={uRes:{value:new T.Vector2(1,1)},uCol:{value:null},uDep:{value:null},uVP:{value:new T.Matrix4()},uFog:{value:new T.Vector2(50,150)},uWet:U.uWet,uHj:U.uHj,uRf:{value:null},uRM:{value:new T.Matrix4()},uRo:{value:0}};
 const waterMat=R=>new T.ShaderMaterial({transparent:!R,side:T.DoubleSide,uniforms:{uT:U.uT,uL:U.uL,uSunC:U.uSunC,uSky:U.uSky,uHor:U.uHor,uZen:U.uZen,...WU},
-  vertexShader:`attribute vec3 aW;uniform float uT;varying vec3 vW,vA;varying float vZ;void main(){vec3 p=position;if(aW.z<.5)p.y+=(sin(p.x*.9+uT*1.3)+sin(p.z*1.1+uT*1.7+p.x*.4))*.025;vW=p;vA=aW;vec4 m=viewMatrix*vec4(p,1.);vZ=-m.z;gl_Position=projectionMatrix*m;}`,
-  fragmentShader:`uniform float uT,uWet,uHj;uniform vec3 uL,uSunC,uSky,uHor,uZen;uniform vec2 uRes,uFog;uniform sampler2D uCol,uDep,uRf;uniform mat4 uVP,uRM;uniform float uRo;varying vec3 vW,vA;varying float vZ;
+  vertexShader:`attribute vec3 aW;attribute float aD;uniform float uT;varying vec3 vW,vA;varying float vZ,vD;void main(){vD=aD;vec3 p=position;if(aW.z<.5)p.y+=(sin(p.x*.9+uT*1.3)+sin(p.z*1.1+uT*1.7+p.x*.4))*.025;vW=p;vA=aW;vec4 m=viewMatrix*vec4(p,1.);vZ=-m.z;gl_Position=projectionMatrix*m;}`,
+  fragmentShader:`uniform float uT,uWet,uHj;uniform vec3 uL,uSunC,uSky,uHor,uZen;uniform vec2 uRes,uFog;uniform sampler2D uCol,uDep,uRf;uniform mat4 uVP,uRM;uniform float uRo;varying vec3 vW,vA;varying float vZ,vD;
   ${DERAU}  float wv(vec2 p){return vn(p*.8+vec2(uT*.35,uT*.2))*.5+vn(p*1.9+vec2(-uT*.4,uT*.3))*.28+vn(p*4.3+vec2(-uT*.6,uT*.7))*.12+sin(dot(p,vec2(.8,.6))*1.6+uT*1.5)*.05;}
   float lin(vec2 u){float z=textureLod(uDep,u,0.).r*2.-1.;return 2.*.08*420./(420.08-z*419.92);}
   void main(){vec3 fn=normalize(cross(dFdx(vW),dFdy(vW))),V=cameraPosition-vW;float dist=length(V);V/=dist;bool pud=vA.z>1.5,fall=!pud&&vA.z>.5;float gm=1.;if(pud){gm=genang(vW.xz,vA.z-2.)*(1.-smoothstep(46.,70.,dist));if(gm<.02)discard;}vec2 k=pow(vec2(.8),15.-vA.xy*15.);vec3 L=uSky*k.x+k.y*vec3(1.4,.85,.45)+.01+uSunC*k.x*.35;
@@ -2151,11 +2151,11 @@ const waterMat=R=>new T.ShaderMaterial({transparent:!R,side:T.DoubleSide,uniform
   vec2 ru=uv+n.xz*.05*clamp(d0-vZ,0.,1.5)/(1.+vZ*.08);float d1=lin(ru);if(d1<vZ){ru=uv;d1=d0;}float th=d1-vZ;vec3 bg=textureLod(uCol,ru,0.).rgb,col;
   if(under)col=mix(bg*vec3(.75,.95,1.),vec3(.02,.2,.25)*L,.25);
   else{vec3 fp=cameraPosition-V*dist*(d1/vZ);if(!fall&&d1<200.){}
-    if(pud)bg*=vec3(.56,.58,.6);vec3 ab=exp(-th*vec3(.6,.16,.12));col=bg*ab+vec3(.02,.16,.19)*L*(1.-ab);
+    if(pud)bg*=vec3(.56,.58,.6);vec3 ab=exp(-th*(pud||fall?vec3(.6,.16,.12):vec3(1.15,.075,.12)));col=bg*ab+(pud||fall?vec3(.02,.16,.19):mix(vec3(.01,.46,.38),vec3(.006,.08,.21),smoothstep(1.,14.,vD)))*L*(1.-ab);
     vec3 rf=sky;${TOUCH?'':`if(!cmn&&!fall&&fr>.03){vec3 p=vW;float st=.3;for(int i=0;i<22;i++){p+=R*st;st*=1.2;vec4 c=uVP*vec4(p,1.);if(c.w<=.1)break;vec2 s=c.xy/c.w*.5+.5;if(s.x<0.||s.y<0.||s.x>1.||s.y>1.)break;float dz=c.w-lin(s);if(dz>0.&&dz<st*1.6+.4){vec2 b=abs(s-.5)*2.;rf=mix(textureLod(uCol,s,0.).rgb,rf,smoothstep(.75,1.,max(b.x,b.y)));break;}}}`}
     col=mix(col,rf,fr)+uSunC*sp*5.;if(!fall&&!pud)foam=smoothstep(.5,.05,d0-vZ)*smoothstep(.35,.7,vn(vW.xz*5.+uT*.6));}
   col=mix(col,vec3(.8,.9,.95)*L,foam*(fall?.8:.6));col=mix(col,uHor,fg);gl_FragColor=vec4(mix(textureLod(uCol,uv,0.).rgb,col,fade),1.);`
-  :`vec3 col=mix(vec3(.05,.42,.5)*min(L,vec3(1.1)),sky,fr*.8)+min(uSunC,vec3(1.))*sp*.8;col=mix(col,vec3(.92)*min(L,vec3(1.)),foam*.7);float a=under?.45:mix(.68,.96,max(fr,foam));if(pud){col=mix(vec3(.1,.13,.14)*min(L,vec3(1.)),sky,min(1.,fr*1.3+.12))+min(uSunC,vec3(1.))*sp*.6;a=mix(.55,.95,fr);}gl_FragColor=vec4(mix(col,uHor,fg),a*fade);`}
+  :`float D=max(0.,vD-.12);vec3 air=mix(mix(vec3(.03,.86,.70),vec3(.015,.50,.60),smoothstep(1.,8.,D)),vec3(.01,.16,.38),smoothstep(6.,18.,D));vec3 col=mix(air*min(L,vec3(1.1)),sky,fr*.8)+min(uSunC,vec3(1.))*sp*.8;col=mix(col,vec3(.92)*min(L,vec3(1.)),foam*.7);float a=under?.45:mix(fall?.68:mix(.42,.86,1.-exp(-D*.3)),.96,max(fr,foam));if(pud){col=mix(vec3(.1,.13,.14)*min(L,vec3(1.)),sky,min(1.,fr*1.3+.12))+min(uSunC,vec3(1.))*sp*.6;a=mix(.55,.95,fr);}gl_FragColor=vec4(mix(col,uHor,fg),a*fade);`}
   #include <colorspace_fragment>
   }`});
 const wat=waterMat(false),watR=waterMat(true);
@@ -2299,20 +2299,24 @@ function aturDekat(){const X=cam.position.x,Z=cam.position.z,R=RPR[RP],N=RPN[RP]
 /* titik petak dipadatkan: letak 1/256 blok dari sudut petak, uv 16 bit, warna dan cahaya 8 bit */
 function kemas78(g,n,ox,oz,P,U,C,L,Q){const p=new Uint16Array(n*4),u=new Uint16Array(n*2),b=new Uint8Array(n*8),oy=YB-4,B=v=>v<=0?0:v>=1?255:v*255+.5|0;for(let i=0;i<n;i++){const a=i*3,d=i*2,e=i*4,f=i*8;p[e]=Math.round((P[a]-ox)*256);p[e+1]=Math.round((P[a+1]-oy)*256);p[e+2]=Math.round((P[a+2]-oz)*256);u[d]=Math.round(U[d]*65535);u[d+1]=Math.round(U[d+1]*65535);b[f]=B(C[a]);b[f+1]=B(C[a+1]);b[f+2]=B(C[a+2]);b[f+4]=B(L[d]);b[f+5]=B(L[d+1]);b[f+6]=Math.min(255,Q[d]);b[f+7]=Q[d+1]}
   const D=new T.InterleavedBuffer(b,8),t=(N,o,m)=>new T.InterleavedBufferAttribute(D,N,o,m);g.setAttribute('position',new T.BufferAttribute(p,4));g.setAttribute('uv',new T.BufferAttribute(u,2,true));g.setAttribute('color',t(3,0,true));g.setAttribute('aL',t(2,4,true));g.setAttribute('aS',t(2,6,false))}
+/* dalam air di satu sudut: rata-rata empat kolom di sekitarnya, supaya warnanya berubah halus dari tepi ke tengah. Batu dan karang tidak dihitung dasar penuh karena ikut dirata-rata */
+const kD84=new Float32Array(324),kY84=new Int16Array(324);
+function kolom84(j,y){if(kY84[j]===y)return kD84[j];kY84[j]=y;let i=j+324*(y-YB+1),n=0;while(n<24&&i>=324){const b=vL82[i];if(!b||OQ82[b])break;n++;i-=324}return kD84[j]=n}
+const dalam84=(X,y,Z)=>{const j=X-xL82+18*(Z-zL82);return(kolom84(j,y)+kolom84(j-1,y)+kolom84(j-18,y)+kolom84(j-19,y))/4};
 /* salinan petak dan bingkai tetangganya, supaya pembuat model tidak mencari alamat berulang-ulang */
 const ST82=[1,-1,324,-324,18,-18],AX82=[1,324,18],OQ82=new Uint8Array(4096);let P82=new Float64Array(9e4),U82=new Float64Array(6e4),C82=new Float64Array(9e4),L82=new Float64Array(6e4),Q82=new Float64Array(6e4);
 function besar82(){const f=a=>{const b=new Float64Array(a.length*2);b.set(a);return b};P82=f(P82);U82=f(U82);C82=f(C82);L82=f(L82);Q82=f(Q82)}
 const vL82=new Uint16Array(18*18*130),sL82=new Uint8Array(18*18*130),lL82=new Uint8Array(18*18*130),OP82=new Uint8Array(4096);let xL82=0,zL82=0,nO82=0;
 const iL82=(x,y,z)=>x-xL82+18*(z-zL82+18*(y-YB+1)),gL82=(x,y,z)=>vL82[x-xL82+18*(z-zL82+18*(y-YB+1))];
-function salin82(X,Z){xL82=X;zL82=Z;if(nO82!==BL.length){nO82=BL.length;for(let i=0;i<nO82;i++){OQ82[i]=BL[i]&&BL[i].opaque?1:0;OP82[i]=BL[i]&&BL[i].opaque&&!BL[i].water&&!BL[i].plant&&!BL[i].box?1:0}}
+function salin82(X,Z){xL82=X;zL82=Z;kY84.fill(-999);if(nO82!==BL.length){nO82=BL.length;for(let i=0;i<nO82;i++){OQ82[i]=BL[i]&&BL[i].opaque?1:0;OP82[i]=BL[i]&&BL[i].opaque&&!BL[i].water&&!BL[i].plant&&!BL[i].box?1:0}}
   for(let z=0;z<18;z++)for(let x=0;x<18;x++){let j=x+18*z;const i0=I(X+x,0,Z+z);vL82[j]=sL82[j]=lL82[j]=0;j+=324;if(i0<0){for(let y=0;y<128;y++,j+=324){vL82[j]=lL82[j]=0;sL82[j]=15}}else{const st=I(X+x,1,Z+z)-i0;for(let y=64,i=i0+st*64;y<128;y++,i+=st,j+=324){vL82[j]=vox[i];sL82[j]=sky[i];lL82[j]=lit[i]}for(let y=0,i=i0;y<64;y++,i+=st,j+=324){vL82[j]=vox[i];sL82[j]=sky[i];lL82[j]=lit[i]}}vL82[j]=lL82[j]=0;sL82[j]=15}}
-function buildChunk(ci){meshed.add(ci);const cx=kx(ci)*CS,cz=kz(ci)*CS,X=[],XT=[],XD=[],XI=[],XH=[],wP=[],wA=[],wX=[],rP=[],rQ=[],bP=[],bA=[],bX=[],pohon=cariPohon(cx,cz);let n=0,wn=0,bn=0;let kP82=0,kU82=0,kC82=0,kL82=0,kQ82=0;salin82(cx-1,cz-1);
+function buildChunk(ci){meshed.add(ci);const cx=kx(ci)*CS,cz=kz(ci)*CS,X=[],XT=[],XD=[],XI=[],XH=[],wP=[],wA=[],wX=[],wD=[],rP=[],rQ=[],bP=[],bA=[],bX=[],pohon=cariPohon(cx,cz);let n=0,wn=0,bn=0;let kP82=0,kU82=0,kC82=0,kL82=0,kQ82=0;salin82(cx-1,cz-1);
   const uv=(t,s,v)=>{U82[kU82++]=(t%COL+.002+s*.996)/COL;U82[kU82++]=1-((t/COL|0)+1-(.002+v*.996))/ROW;};
   const p=[0,0,0],ao=[0,0,0,0];
   for(let y=YB;y<H;y++)for(let z=cz;z<cz+CS;z++)for(let x=cx,i0=iL82(cx,y,z)-cx;x<cx+CS;x++){const iV=i0+x,id=vL82[iV];if(!id||OP82[id]&&OP82[vL82[iV+1]]&&OP82[vL82[iV-1]]&&OP82[vL82[iV+18]]&&OP82[vL82[iV-18]]&&OP82[vL82[iV+324]]&&OP82[vL82[iV-324]])continue;const b=BL[id];if(kU82+4000>U82.length)besar82();
     if(b.water){const over=gL82(x,y+1,z)===id,hi=over?1:.88;for(let f=0;f<6;f++){const d=DIR[f],nb=gL82(x+d[0],y+d[1],z+d[2]);if(nb===id||(nb&&BL[nb].opaque&&f!==2)||(f===2&&over)||(f===3&&y===YB))continue;
         const ax=f>>1,u=(ax+1)%3,v=(ax+2)%3,pos=!(f&1),q=[0,0,0],i=!0?iL82(x+d[0],y+d[1],z+d[2]):-1,s=i<0?1:sL82[i]/15,l=i<0?0:lL82[i]/15;
-        for(let k=0;k<4;k++){const [a,e]=CR[pos?k:(4-k)%4];q[ax]=pos?1:0;q[u]=a;q[v]=e;wP.push(x+q[0],y+(q[1]?hi:0),z+q[2]);wA.push(s,l,f===2?0:1)}wX.push(wn,wn+1,wn+2,wn,wn+2,wn+3);wn+=4}continue}
+        for(let k=0;k<4;k++){const [a,e]=CR[pos?k:(4-k)%4];q[ax]=pos?1:0;q[u]=a;q[v]=e;wP.push(x+q[0],y+(q[1]?hi:0),z+q[2]);wA.push(s,l,f===2?0:1);wD.push(f===2?dalam84(x+q[0],y,z+q[2]):2)}wX.push(wn,wn+1,wn+2,wn,wn+2,wn+3);wn+=4}continue}
     if(b.plant){const i=iL82(x,y,z),s=sL82[i]/15,l=lL82[i]/15;
       for(const [ax,az,bx,bz] of [[.1,.1,.9,.9],[.9,.9,.1,.1],[.1,.9,.9,.1],[.9,.1,.1,.9]]){{P82[kP82++]=x+ax;P82[kP82++]=y;P82[kP82++]=z+az;P82[kP82++]=x+bx;P82[kP82++]=y;P82[kP82++]=z+bz;P82[kP82++]=x+bx;P82[kP82++]=y+.95;P82[kP82++]=z+bz;P82[kP82++]=x+ax;P82[kP82++]=y+.95;P82[kP82++]=z+az;};uv(b.t[0],0,0);uv(b.t[0],1,0);uv(b.t[0],1,1);uv(b.t[0],0,1);for(let k=0;k<4;k++){{C82[kC82++]=1;C82[kC82++]=1;C82[kC82++]=1;};{L82[kL82++]=s;L82[kL82++]=l;};{Q82[kQ82++]=0;Q82[kQ82++]=k>1?2:0;}}(y>=0?XI:sL82[i]?XH:XD).push(n,n+1,n+2,n,n+2,n+3);n+=4}continue}
     if(b.box){const i=iL82(x,y,z),s=sL82[i]/15,l=Math.max(b.e,lL82[i])/15,m1=v=>Math.min(1,v);
@@ -2340,7 +2344,7 @@ function buildChunk(ci){meshed.add(ci);const cx=kx(ci)*CS,cz=kz(ci)*CS,X=[],XT=[
   let k0=chunks.get(ci);if(!n){if(k0){scene.remove(k0);k0.geometry.dispose();chunks.delete(ci)}}else{if(!k0){k0=new T.Mesh(g,real?matR:mat);k0.position.set(cx-8,YB-4,cz-8);k0.scale.setScalar(1/256);k0.matrixAutoUpdate=false;k0.updateMatrix();k0.layers.enable(1);chunks.set(ci,k0);scene.add(k0)}else{k0.geometry.dispose();k0.geometry=g}g.computeBoundingSphere()}
   if(rP.length){let a=99,b=0;for(let i=1;i<rP.length;i+=3){a=Math.min(a,rP[i]);b=Math.max(b,rP[i])}rmpD.set(ci,{p:new Float32Array(rP),q:new Float32Array(rQ),a,b})}else rmpD.delete(ci);
   {const m=bckM.get(ci);if(m){scene.remove(m);m.geometry.dispose();bckM.delete(ci)}if(bn){const h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute(bP,3));h.setAttribute('aW',new T.Float32BufferAttribute(bA,3));h.setIndex(bX);h.computeBoundingSphere();const m=new T.Mesh(h,real?watR:wat);m.layers.set(3);m.visible=false;bckM.set(ci,m);scene.add(m)}}
-  let w=waters.get(ci);if(!wn){if(w){scene.remove(w);w.geometry.dispose();waters.delete(ci)}return}const h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute(wP,3));h.setAttribute('aW',new T.Float32BufferAttribute(wA,3));h.setIndex(wX);
+  let w=waters.get(ci);if(!wn){if(w){scene.remove(w);w.geometry.dispose();waters.delete(ci)}return}const h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute(wP,3));h.setAttribute('aW',new T.Float32BufferAttribute(wA,3));h.setAttribute('aD',new T.Float32BufferAttribute(wD,1));h.setIndex(wX);
   if(!w){w=new T.Mesh(h,real?watR:wat);w.matrixAutoUpdate=false;w.layers.set(3);waters.set(ci,w);scene.add(w)}else{w.geometry.dispose();w.geometry=h}h.computeBoundingSphere()}
 /* blok di petak yang belum dimuat cukup dicatat; dipasang saat petaknya dibuat */
 function catatJauh(x,y,z,b){catat(x,y,z,b);if(!(b&&(BL[b].base===F.STOR||BL[b].base===F.CHESTO)))boxes.delete([x,y,z].join())}
