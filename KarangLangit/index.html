@@ -12184,7 +12184,7 @@ Object.assign(COAT,{siput:[[0xc89a68,0x8a5a34],[0xd8c0a0,0xb07a48]],salamander:[
 document.head.append(Object.assign(document.createElement('style'),{textContent:'#nm73{position:absolute;left:50%;top:13%;transform:translate(-50%,-8px);max-width:min(400px,72vw);padding:9px 18px 10px;border-radius:16px;background:#fff8e8f2;color:#23424c;text-align:center;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;box-shadow:0 4px 18px #0005;z-index:4}#nm73.on{opacity:1;transform:translate(-50%,0)}#nm73 b{display:block;font-size:23px;line-height:1.2}#nm73 span{display:block;font-size:14px;line-height:1.35;margin-top:2px}'}));
 $('#hud').insertAdjacentHTML('beforeend','<div id="nm73" aria-live="polite"><b></b><span></span></div>');
 let nmK73='',nmT73=-9,nmH73=0;
-function kartu73(k,nm){const d=NH73[k]||[nm,LG?'A make-believe creature. It only lives in this world.':'Makhluk khayalan. Ia hanya ada di dunia ini.'];if(!d[0]||k===nmK73&&T0-nmT73<1&&T0>=nmT73)return;nmK73=k;nmT73=T0;const e=$('#nm73');e.firstChild.textContent=d[0];e.lastChild.textContent=d[1];e.classList.add('on');clearTimeout(nmH73);nmH73=setTimeout(()=>e.classList.remove('on'),5200)}
+function kartu73(k,nm){const d=NH73[k]||[nm,''];if(!d[0]||k===nmK73&&T0-nmT73<1&&T0>=nmT73)return;nmK73=k;nmT73=T0;const e=$('#nm73');e.firstChild.textContent=d[0];e.lastChild.textContent=d[1];e.classList.add('on');clearTimeout(nmH73);nmH73=setTimeout(()=>e.classList.remove('on'),5200)}
 /* hewan yang boleh ditampilkan: bukan monster, bukan musuh, bukan peliharaan yang sudah ikut pemain */
 const hw73=m=>{const K=MK[m.kind];return K&&!K.mon&&!K.tk&&m.kind!=='warga'&&(K.tame||K.rx||NH73[m.kind])&&!(K.pet&&isTame(m))};
 /* cari hewan di arah pandang; makin jauh makin longgar supaya mudah diklik */
@@ -12511,6 +12511,37 @@ function kawan94(m,dt){m.t-=dt;m.wait-=dt;if(m.baby>0)m.baby-=dt;const k=m.kw,K=
 function langkah94(dt){if((tK94-=dt)>0)return;tK94=1.2;if(!playing||!inHost()||dK||mobs.length>=165)return;for(const v of semuaP()){if(v.x>DX0-200||v.y>SL+70||!wyDi(flr(v.x),flr(v.z))||!di94(v.x,v.z))continue;const a=dkt94(v);if(a.length<mx94()-4){const n=lahir94(v,a);if(a.length+n<12)tK94=.3}}}
 LK68.push(langkah94);
 TIPS.push([LG?/savanna|safari|zebra|cheetah/i:/sabana|savana|safari|zebra|cita\b/i,LG?'Herds roam the Golden Savanna. Stand still near one and it lets you feed it. Lions and cheetahs like to race the gazelles, but they only play.':'Di Sabana Keemasan hewan berjalan berkawanan. Berdiri diam di dekatnya, lalu beri makan. Singa dan cita suka mengajak gazel balapan, tapi cuma bermain.']);
+/* ==================== hewan yang tepat di bioma yang tepat, dan kartu nama untuk semuanya ==================== */
+{const N=[['domba',LG?'Sheep':'Domba',[301,302],()=>[33,1+rnd(2)],60,LG?'Its wool hasn\'t grown back yet':'Bulunya belum tumbuh lagi',.45,.6,[[0xf0dcc4,0xfffaf0],[0x3a3230,0xf4efe6],[0xe8d0b4,0xd8c8b0]],([c,w])=>({b:[[c,-3,4.6,-4.6,3,9.4,4]],f:[[w,-4.4,4.4,-6,4.4,11.6,4.6],[w,-3.6,11.4,-5,3.6,12.4,3.6]],hp:[0,10.4,4.4],h:[[c,-2.1,-2,-.6,2.1,2.6,4.2],[w,-2.4,1.8,-1.4,2.4,4,2.4],[INK,-.7,-.8,4.1,.7,0,4.4],...twin(c,2,.6,-.2,4.2,1.8,.8),...eyes(1.9,.7,2.8,.7,1.2)],l:[[c,-.9,-4.8,-.9,.9,0,.9],[INK,-1,-4.8,-1,1,-4,1]],lp:kaki(2.2,5,2.6,-3.6)})]];
+ for(const [k,nm,eat,prod,per,no,r,c,ws,s] of N){MK[k]={nm,hp:6,tame:1,r,c,eat,prod,per,no};KINDS.push(k);COAT[k]=ws;SHAPE[k]=s;BUILD[k]=(g,m)=>shape(g,m,k)}
+ /* kerabat kutub: bentuk yang sama, bulu putih */
+ for(const [k,a,eat,prod,c] of [['rubahkutub','rubah',[305,306,30],()=>[322,1],[[0xf4f8ff,0xffffff],[0xe4ecf4,0xffffff]]],['kelincikutub','kelinci',[341,347,30],()=>[33,1],[[0xffffff,0xf0f4fa]]]]){MK[k]={nm:k,hp:6,tame:1,r:MK[a].r,c:MK[a].c,eat,prod,per:150,no:LG?'It hasn\'t found anything yet':'Belum menemukan apa-apa'};KINDS.push(k);COAT[k]=c;SHAPE[k]=SHAPE[a];BUILD[k]=(g,m)=>shape(g,m,k);VOK[k]=VOK[a]}
+ VOK.domba=['w',[330,300,318],.6,{am:[9,.6],bp:800}]}
+`badak|Badak|Rhinoceros|Cula badak terbuat dari bahan yang sama dengan kuku kita.|A rhino's horn is made of the same stuff as our fingernails.
+gazel|Gazel|Gazelle|Gazel melompat tinggi untuk menunjukkan bahwa ia kuat.|Gazelles leap high to show how strong they are.
+cita|Cita|Cheetah|Cita adalah pelari tercepat di darat.|The cheetah is the fastest runner on land.
+burungunta|Burung Unta|Ostrich|Burung terbesar di dunia. Ia tidak bisa terbang, tetapi larinya kencang.|The biggest bird in the world. It can't fly, but it runs very fast.
+babihutan|Babi Kutil|Warthog|Babi kutil masuk ke liangnya dengan berjalan mundur.|Warthogs back into their burrows, tail first.
+suricata|Meerkat|Meerkat|Meerkat bergantian berjaga sambil berdiri.|Meerkats take turns standing guard.
+domba|Domba|Sheep|Domba bisa mengenali wajah teman-temannya.|Sheep can recognize the faces of their friends.
+rubahkutub|Rubah Kutub|Arctic Fox|Bulunya putih di musim dingin dan cokelat di musim panas.|Its fur is white in winter and brown in summer.
+kelincikutub|Kelinci Kutub|Arctic Hare|Bulu putihnya membuat ia sulit terlihat di salju.|Its white fur makes it hard to spot in the snow.
+bangau|Bangau Jepang|Red-crowned Crane|Bangau ini menari bersama pasangannya.|These cranes dance with their partners.
+gumpi|Gumpi|Gumpi|Penghuni asli pulau langit. Bulunya tebal seperti bulu domba.|It comes from the sky islands. Its wool is thick, like a sheep's.
+pelu|Pelu|Pelu|Penghuni asli pulau langit. Ia bertelur seperti ayam.|It comes from the sky islands. It lays eggs like a hen.
+jeli|Beruang Jeli|Gummy Bear|Permen kenyal yang hidup di Negeri Permen.|A chewy candy that came to life in Candyland.
+dombagula|Domba Gulali|Cotton Candy Sheep|Bulunya gulali. Gulali sungguhan hampir seluruhnya gula.|Its wool is cotton candy. Real cotton candy is nearly all sugar.
+robotmain|Robot Putar|Wind-up Robot|Mainan yang bergerak dengan pegas. Kuncinya ada di punggung.|A toy that runs on a spring. The key is on its back.
+beruangmain|Boneka Beruang|Teddy Bear|Boneka beruang pertama dibuat lebih dari 100 tahun lalu.|The first teddy bears were made over 100 years ago.
+rusaterang|Rusa Pelita|Lantern Deer|Rusa dongeng dari Hutan Bercahaya. Tanduknya menyala dalam gelap.|A fairy-tale deer from the Glowing Forest. Its antlers shine in the dark.
+hantukecil|Hantu Kecil|Little Ghost|Hantu ramah dari Padang Labu. Ia lebih suka bermain daripada menakuti.|A friendly ghost from the Pumpkin Fields. It would rather play than scare you.
+*golemlumut|Kolosus Lumut|Moss Colossus|Raksasa batu dari dongeng. Lumut tumbuh di punggungnya.|A stone giant from a fairy tale. Moss grows on its back.
+*kurapulau|Kura Pulau|Island Turtle|Kura-kura dongeng sebesar pulau, dengan pohon di tempurungnya.|A fairy-tale turtle as big as an island, with trees on its shell.
+*pausraya|Paus Purnama|Moon Whale|Paus dongeng. Paus terbesar yang sungguh ada adalah paus biru.|A fairy-tale whale. The biggest real one is the blue whale.
+*guritaraya|Gurita Purba|Ancient Octopus|Gurita raksasa dari dongeng para pelaut.|A giant octopus from old sailors' tales.`.split('\n').forEach(s=>{const [k0,a,b,c,d]=s.split('|'),k=k0.replace('*','');NH73[k]=[LG?b:a,LG?d:c];if(k===k0&&MK[k])MK[k].nm=LG?b:a});
+/* siapa tinggal di mana, sedekat mungkin dengan tempat asalnya */
+for(const [t,l] of Object.entries({1:['beruangkutub','rubahkutub','kelincikutub','rusa'],2:['unta','unta','oriks'],4:['merak','domba','domba','kuda','kerbau','kelinci','bebek'],8:['panda','panda','kuau'],17:['ketam','ketam','nuri'],19:['armadilo','kondor'],23:['pinguin'],27:['kapibara','kungkang','tukan','nuri'],32:['ketam','ketam','nuri','kura'],33:['ketam','ketam','nuri','kura']})){LIAR[t]=l;if(LIARG[t])LIARG[t]=l}
+LTD.sungai=LTD.sungai.filter(k=>k!=='teri');
 /* ---------- putaran utama ---------- */
 let last=0,saveT=0,regen=0,T0=0;
 let air=12;
