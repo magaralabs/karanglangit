@@ -2303,12 +2303,14 @@ function kemas78(g,n,ox,oz,P,U,C,L,Q){const p=new Uint16Array(n*4),u=new Uint16A
 const kD84=new Float32Array(324),kY84=new Int16Array(324);
 function kolom84(j,y){if(kY84[j]===y)return kD84[j];kY84[j]=y;let i=j+324*(y-YB+1),n=0;while(n<24&&i>=324){const b=vL82[i];if(!b||OQ82[b])break;n++;i-=324}return kD84[j]=n}
 const dalam84=(X,y,Z)=>{const j=X-xL82+18*(Z-zL82);return(kolom84(j,y)+kolom84(j-1,y)+kolom84(j-18,y)+kolom84(j-19,y))/4};
+/* sisi tanpa cahaya langit baru dianggap sisi gua kalau letaknya di bawah muka tanah; tinggi tanah dicatat per 4x4 blok */
+const mT87=new Float32Array(16);function gua87(x,y,z){if(x>DX0-200)return true;const a=x-xL82-1>>2,b=z-zL82-1>>2,j=a+4*b;if(mT87[j]>999){kolG(xL82+3+a*4,zL82+3+b*4);mT87[j]=gT}return y<mT87[j]-1.5}
 /* salinan petak dan bingkai tetangganya, supaya pembuat model tidak mencari alamat berulang-ulang */
 const ST82=[1,-1,324,-324,18,-18],AX82=[1,324,18],OQ82=new Uint8Array(4096);let P82=new Float64Array(9e4),U82=new Float64Array(6e4),C82=new Float64Array(9e4),L82=new Float64Array(6e4),Q82=new Float64Array(6e4);
 function besar82(){const f=a=>{const b=new Float64Array(a.length*2);b.set(a);return b};P82=f(P82);U82=f(U82);C82=f(C82);L82=f(L82);Q82=f(Q82)}
 const vL82=new Uint16Array(18*18*130),sL82=new Uint8Array(18*18*130),lL82=new Uint8Array(18*18*130),OP82=new Uint8Array(4096);let xL82=0,zL82=0,nO82=0;
 const iL82=(x,y,z)=>x-xL82+18*(z-zL82+18*(y-YB+1)),gL82=(x,y,z)=>vL82[x-xL82+18*(z-zL82+18*(y-YB+1))];
-function salin82(X,Z){xL82=X;zL82=Z;kY84.fill(-999);if(nO82!==BL.length){nO82=BL.length;for(let i=0;i<nO82;i++){OQ82[i]=BL[i]&&BL[i].opaque?1:0;OP82[i]=BL[i]&&BL[i].opaque&&!BL[i].water&&!BL[i].plant&&!BL[i].box?1:0}}
+function salin82(X,Z){xL82=X;zL82=Z;kY84.fill(-999);mT87.fill(1e4);if(nO82!==BL.length){nO82=BL.length;for(let i=0;i<nO82;i++){OQ82[i]=BL[i]&&BL[i].opaque?1:0;OP82[i]=BL[i]&&BL[i].opaque&&!BL[i].water&&!BL[i].plant&&!BL[i].box?1:0}}
   for(let z=0;z<18;z++)for(let x=0;x<18;x++){let j=x+18*z;const i0=I(X+x,0,Z+z);vL82[j]=sL82[j]=lL82[j]=0;j+=324;if(i0<0){for(let y=0;y<128;y++,j+=324){vL82[j]=lL82[j]=0;sL82[j]=15}}else{const st=I(X+x,1,Z+z)-i0;for(let y=64,i=i0+st*64;y<128;y++,i+=st,j+=324){vL82[j]=vox[i];sL82[j]=sky[i];lL82[j]=lit[i]}for(let y=0,i=i0;y<64;y++,i+=st,j+=324){vL82[j]=vox[i];sL82[j]=sky[i];lL82[j]=lit[i]}}vL82[j]=lL82[j]=0;sL82[j]=15}}
 function buildChunk(ci){meshed.add(ci);const cx=kx(ci)*CS,cz=kz(ci)*CS,X=[],XT=[],XD=[],XI=[],XH=[],wP=[],wA=[],wX=[],wD=[],rP=[],rQ=[],bP=[],bA=[],bX=[],pohon=cariPohon(cx,cz);let n=0,wn=0,bn=0;let kP82=0,kU82=0,kC82=0,kL82=0,kQ82=0;salin82(cx-1,cz-1);
   const uv=(t,s,v)=>{U82[kU82++]=(t%COL+.002+s*.996)/COL;U82[kU82++]=1-((t/COL|0)+1-(.002+v*.996))/ROW;};
@@ -2318,13 +2320,13 @@ function buildChunk(ci){meshed.add(ci);const cx=kx(ci)*CS,cz=kz(ci)*CS,X=[],XT=[
         const ax=f>>1,u=(ax+1)%3,v=(ax+2)%3,pos=!(f&1),q=[0,0,0],i=!0?iL82(x+d[0],y+d[1],z+d[2]):-1,s=i<0?1:sL82[i]/15,l=i<0?0:lL82[i]/15;
         for(let k=0;k<4;k++){const [a,e]=CR[pos?k:(4-k)%4];q[ax]=pos?1:0;q[u]=a;q[v]=e;wP.push(x+q[0],y+(q[1]?hi:0),z+q[2]);wA.push(s,l,f===2?0:1);wD.push(f===2?dalam84(x+q[0],y,z+q[2]):2)}wX.push(wn,wn+1,wn+2,wn,wn+2,wn+3);wn+=4}continue}
     if(b.plant){const i=iL82(x,y,z),s=sL82[i]/15,l=lL82[i]/15;
-      for(const [ax,az,bx,bz] of [[.1,.1,.9,.9],[.9,.9,.1,.1],[.1,.9,.9,.1],[.9,.1,.1,.9]]){{P82[kP82++]=x+ax;P82[kP82++]=y;P82[kP82++]=z+az;P82[kP82++]=x+bx;P82[kP82++]=y;P82[kP82++]=z+bz;P82[kP82++]=x+bx;P82[kP82++]=y+.95;P82[kP82++]=z+bz;P82[kP82++]=x+ax;P82[kP82++]=y+.95;P82[kP82++]=z+az;};uv(b.t[0],0,0);uv(b.t[0],1,0);uv(b.t[0],1,1);uv(b.t[0],0,1);for(let k=0;k<4;k++){{C82[kC82++]=1;C82[kC82++]=1;C82[kC82++]=1;};{L82[kL82++]=s;L82[kL82++]=l;};{Q82[kQ82++]=0;Q82[kQ82++]=k>1?2:0;}}(y>=0?XI:sL82[i]?XH:XD).push(n,n+1,n+2,n,n+2,n+3);n+=4}continue}
+      for(const [ax,az,bx,bz] of [[.1,.1,.9,.9],[.9,.9,.1,.1],[.1,.9,.9,.1],[.9,.1,.1,.9]]){{P82[kP82++]=x+ax;P82[kP82++]=y;P82[kP82++]=z+az;P82[kP82++]=x+bx;P82[kP82++]=y;P82[kP82++]=z+bz;P82[kP82++]=x+bx;P82[kP82++]=y+.95;P82[kP82++]=z+bz;P82[kP82++]=x+ax;P82[kP82++]=y+.95;P82[kP82++]=z+az;};uv(b.t[0],0,0);uv(b.t[0],1,0);uv(b.t[0],1,1);uv(b.t[0],0,1);for(let k=0;k<4;k++){{C82[kC82++]=1;C82[kC82++]=1;C82[kC82++]=1;};{L82[kL82++]=s;L82[kL82++]=l;};{Q82[kQ82++]=0;Q82[kQ82++]=k>1?2:0;}}(y>=0?XI:sL82[i]||!gua87(x,y,z)?XH:XD).push(n,n+1,n+2,n,n+2,n+3);n+=4}continue}
     if(b.box){const i=iL82(x,y,z),s=sL82[i]/15,l=Math.max(b.e,lL82[i])/15,m1=v=>Math.min(1,v);
       for(const q of b.box)for(let f=0;f<6;f++){const ax=f>>1,u=(ax+1)%3,v=(ax+2)%3,pos=!(f&1),at=pos?q[ax+3]:q[ax];
         if((pos?at>=1:at<=0)){const d=DIR[f],nb=gL82(x+d[0],y+d[1],z+d[2]);if(nb&&BL[nb].opaque)continue}
         const t=q[7]!==undefined&&f===FFACE[b.rot||0]?q[7]:q[6],sh=SH[f];
         for(let k=0;k<4;k++){const [a,e]=CR[pos?k:(4-k)%4];p[ax]=at;p[u]=a?q[u+3]:q[u];p[v]=e?q[v+3]:q[v];{P82[kP82++]=x+p[0];P82[kP82++]=y+p[1];P82[kP82++]=z+p[2];};if(ax===0)uv(t,p[2],m1(p[1]));else if(ax===1)uv(t,p[0],p[2]);else uv(t,p[0],m1(p[1]));{C82[kC82++]=sh;C82[kC82++]=sh;C82[kC82++]=sh;};{L82[kL82++]=s;L82[kL82++]=l;};{Q82[kQ82++]=0;Q82[kQ82++]=0;}}
-        (y>=0?X:sL82[i]?XT:XD).push(n,n+1,n+2,n,n+2,n+3);n+=4}
+        (y>=0?X:sL82[i]||!gua87(x,y,z)?XT:XD).push(n,n+1,n+2,n,n+2,n+3);n+=4}
       continue}
     let ky=-1,kb=0;if(id===B.LOG||b.leaf){kb=b.leaf?1:0;let dd=99;for(const q of pohon){const a=Math.abs(q[0]-x),c2=Math.abs(q[1]-z);if(kb?a>3||c2>3||y<q[2]+2||y>q[3]+6:a||c2||y>q[3])continue;const e=a*a+c2*c2;if(e<dd){dd=e;ky=q[2]+1}}}
     if(BECEK.has(id)){const a=y<H-1?gL82(x,y+1,z):0,i=y<H-1&&(!a||BL[a].plant)?iL82(x,y+1,z):-1;if(i>=0){
@@ -2337,7 +2339,7 @@ function buildChunk(ci){meshed.add(ci);const cx=kx(ci)*CS,cz=kz(ci)*CS,X=[],XT=[
         const iu=a?iN+AX82[u]:iN-AX82[u],ev=e?AX82[v]:-AX82[v],iw=iN+ev,i3=iu+ev,o0=OQ82[vL82[iN]],o1=OQ82[vL82[iu]],o2=OQ82[vL82[iw]],o3=o1&&o2?1:OQ82[vL82[i3]];let S=0,Lt=0,m=0;
         if(!o0){S=sL82[iN];Lt=lL82[iN];m=1}if(!o1){S+=sL82[iu];Lt+=lL82[iu];m++}if(!o2){S+=sL82[iw];Lt+=lL82[iw];m++}if(!o3){S+=sL82[i3];Lt+=lL82[i3];m++}
         const g=o1&&o2?0:3-o1-o2-o3;ao[k]=g;const s=b.e>9?1:SH[f]*AO[g];{C82[kC82++]=s;C82[kC82++]=s;C82[kC82++]=s;};{L82[kL82++]=S/m/15;L82[kL82++]=Math.max(b.e/15,Lt/m/15);}}
-      const i5=y<0&&y+d[1]>=YB?iL82(x+d[0],y+d[1],z+d[2]):-1,XX=i5>=0&&!sL82[i5]||y===YB?XD:b.leaf&&nb&&BL[nb].leaf?y<0?XH:XI:y<0?XT:X;if(ao[0]+ao[2]>=ao[1]+ao[3])XX.push(n,n+1,n+2,n,n+2,n+3);else XX.push(n+1,n+2,n+3,n+1,n+3,n);n+=4}}
+      const i5=y<0&&y+d[1]>=YB?iL82(x+d[0],y+d[1],z+d[2]):-1,XX=i5>=0&&!sL82[i5]&&gua87(x,y,z)||y===YB?XD:b.leaf&&nb&&BL[nb].leaf?y<0?XH:XI:y<0?XT:X;if(ao[0]+ao[2]>=ao[1]+ao[3])XX.push(n,n+1,n+2,n,n+2,n+3);else XX.push(n+1,n+2,n+3,n+1,n+3,n);n+=4}}
   /* urutan: pulau, daratan, lalu sisi gua gelap. aturDekat hanya menggambar bagian yang bisa terlihat */
   const nD0=XI.length,nAt=nD0+X.length,nL=nAt+XT.length,nTr=nL+XH.length,XA=[];for(const l of [XI,X,XT,XH,XD])for(let i=0;i<l.length;i++)XA.push(l[i]);
   const g=new T.BufferGeometry();kemas78(g,n,cx-8,cz-8,P82,U82,C82,L82,Q82);g.setIndex(XA);Object.assign(g.userData,{d:nD0,a:nAt,l:nL,t:nTr,s:XA.length});
@@ -12149,11 +12151,12 @@ function batas79(g){const u=g.userData;if(u.b79)return u.b79;const p=g.attribute
 let ar79=new T.Vector3(),as79=new T.Vector3();const utuh79=(a,b,c,d,e,f)=>{for(let i=0;i<4;i++){const p=fz79.planes[i],n=p.normal;if(n.x*(n.x>0?a:d)+n.y*(n.y>0?b:e)+n.z*(n.z>0?c:f)+p.constant<0)return false}return true};
 const fz79=new T.Frustum(),mz79=new T.Matrix4(),bz79=new T.Box3();
 /* sebelum gambar utama: baca jawaban lama, sempitkan petak yang tertutup */
-function mulai79(){fr79++;ak79=false;nT79=0;if(!bs79||OC79===0)return;ak79=true;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;for(const k of [...kt79.keys()])if(!chunks.has(k))lepas79(k);cam.updateMatrixWorld();mz79.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fz79.setFromProjectionMatrix(mz79);cam.getWorldDirection(ar79);const putar=ar79.distanceTo(as79)>.012;as79.copy(ar79);
+let lx79=0,ly79=0,lz79=0;
+function mulai79(){fr79++;ak79=false;nT79=0;if(!bs79||OC79===0)return;ak79=true;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,lm=Math.abs(cx-lx79)+Math.abs(cy-ly79)+Math.abs(cz-lz79)>6;lx79=cx;ly79=cy;lz79=cz;/* kamera melompat (teleport): jawaban lama tidak berlaku */if(lm)for(const o of kt79.values())for(const q of o)if(q){q.tp=true;q.s=-99;q.bg=q.jl}for(const k of [...kt79.keys()])if(!chunks.has(k))lepas79(k);cam.updateMatrixWorld();mz79.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fz79.setFromProjectionMatrix(mz79);cam.getWorldDirection(ar79);const putar=ar79.distanceTo(as79)>.012;as79.copy(ar79);
  for(const [k,m] of chunks){const g=m.geometry,u=g.userData,r=g.drawRange,uj=r.start+r.count;const B=batas79(g),sembunyi=[false,false];
   for(let i=0;i<2;i++){const b=B[i];if(!b||(i===1&&(uj<=u.a||uj>u.t)))continue;const o=kotak79(k,i,m),e=m.position,L=LG79,x0=e.x+b[0][0]/256-L,y0=e.y+b[0][1]/256-L,z0=e.z+b[0][2]/256-L,x1=e.x+b[1][0]/256+L,y1=e.y+b[1][1]/256+L,z1=e.z+b[1][2]/256+L;
    if(o.g!==g){o.g=g;o.b.matrix.makeScale(x1-x0,y1-y0,z1-z0).setPosition((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);o.b.matrixWorldNeedsUpdate=true}
-   if(o.jl&&gl79.getQueryParameter(o.q,gl79.QUERY_RESULT_AVAILABLE)){o.jl=false;o.tp=!!gl79.getQueryParameter(o.q,gl79.QUERY_RESULT)}
+   if(o.jl&&gl79.getQueryParameter(o.q,gl79.QUERY_RESULT_AVAILABLE)){o.jl=false;const w=!!gl79.getQueryParameter(o.q,gl79.QUERY_RESULT);if(o.bg)o.bg=false;else o.tp=w}
    const dkt=cx>x0-3&&cx<x1+3&&cy>y0-3&&cy<y1+3&&cz>z0-3&&cz<z1+3,dl=!dkt&&(bz79.min.set(x0,y0,z0),bz79.max.set(x1,y1,z1),fz79.intersectsBox(bz79));
    /* yang baru masuk pandangan dianggap tampak sampai diperiksa */
    if(!dl){o.tp=true;o.s=-99;o.aj=false;o.b.visible=false;continue}if(o.s<0)o.s=fr79;
