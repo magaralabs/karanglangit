@@ -1593,6 +1593,16 @@ function terumbu71(X,Z,P,at,tp,bi){const P2=(x,y,z,b)=>{if(b&&y<SL-1)P(x,y,z,b,2
   P(x,y,z,w>.6?1528:r<.39&&w<.45?b0:w>.45?1525:1526);if(r>.4&&h<.03){const t=1+(hash(x,9572,z)*1.7|0),k=C[hash(x,9573,z)*5|0];for(let i=1;i<=t;i++)P2(x,y+i,z,k)}}
  const S=8;for(let a=Math.floor((X-6)/S);a<=Math.floor((X+21)/S);a++)for(let b=Math.floor((Z-6)/S);b<=Math.floor((Z+21)/S);b++){const h=hash(a,9574,b);if(h>.68)continue;const x=a*S+1+(hash(a,9575,b)*5|0),z=b*S+1+(hash(a,9576,b)*5|0),q=rapat71(x,z);if(q<.4||h>.3+(q-.4)*3)continue;const y=kolG(x,z);if(!laut71(gB)||y>SL-5||dkRuin71(x,z,12))continue;
   const r=rngFrom(hash(a,9577,b)*2147483647|0),C=warna71(x,z),i=r()*5|0,c=[C[i],C[(i+1+(r()*3|0))%5],C[(i+2+(r()*2|0))%5]],H1=SL-2-y;if(H1>10&&r()<.45)c[2]=1527;let j=JB71[r()*JB71.length|0];if(H1<5&&j==='gapura')j='otak';for(let k=1;k<3;k++)P2(x,y+k-2,z,c[0]);TB71[j]((u,k,v,b)=>P2(x+u,y+1+k,z+v,b),r,c,H1)}}
+/* ---------- dasar dan batu sungai: kerikil, lumut, batu besar, batu pijakan, dan batang kayu tumbang ---------- */
+const RV73=k=>k===-2||k===14||k===22||k===24||k===27||k===29,sgDkt=(x,z,r)=>{for(const [a,b] of [[r,0],[-r,0],[0,r],[0,-r]]){const y=kolG(x+a,z+b);if(RV73(gB)&&y<SL)return true}return false};
+function sungai73(X,Z,P,at,tp,bi){let ada=0;for(let i=0;i<484&&!ada;i++)if(RV73(bi[i])&&tp[i]<SL)ada=1;if(!ada)return;
+ for(let z=Z;z<Z+16;z++)for(let x=X;x<X+16;x++){const c=x-X+3+22*(z-Z+3),y=tp[c];if(!RV73(bi[c])||y>=SL||at(x,y,z)!==B.SAND)continue;const w=n2(x/7,z/7,181),h=hash(x,9601,z);P(x,y,z,h<.09?G_.BATU:w>.62?G_.GAMP:w>.54?F.SLATE:w<.34?1528:B.SAND)}
+ const bersih=(x,z)=>{const o=dsSel(flr0(x/190),flr0(z/190));return!(o&&Math.hypot(x-o.x,z-o.z)<30)};
+ for(let a=Math.floor((X-4)/9);a<=Math.floor((X+19)/9);a++)for(let b=Math.floor((Z-4)/9);b<=Math.floor((Z+19)/9);b++){if(hash(a,9602,b)>.62)continue;const x=a*9+2+(hash(a,9603,b)*6|0),z=b*9+2+(hash(a,9604,b)*6|0),y=kolG(x,z),k=gB,air=RV73(k)&&y<SL;if(k===-1||k===17||!air&&(y>SL+2||!sgDkt(x,z,4))||!bersih(x,z))continue;
+  const r=rngFrom(hash(a,9605,b)*2147483647|0),R=1.1+r()*1.5,T=air?SL-1+(r()*3|0):y+1+(r()*2|0),m=k===14?[881,882][r()*2|0]:[G_.BATU,F.SLATE,G_.GAMP][r()*3|0],lm=r()<.6;for(let u=-3;u<4;u++)for(let v=-3;v<4;v++){const d=Math.hypot(u,v)/R*(1+(hash(x+u,9606,z+v)-.5)*.35);if(d>1)continue;const t=Math.round(y+(T-y)*Math.sqrt(1-d*d));for(let i=y-2;i<=t;i++)P(x+u,i,z+v,i===t&&t>=SL-1&&lm&&hash(x+u,9607,z+v)<.7?1528:m,2)}}
+ for(let a=Math.floor((X-1)/5);a<=Math.floor((X+16)/5);a++)for(let b=Math.floor((Z-1)/5);b<=Math.floor((Z+16)/5);b++){const h=hash(a,9608,b);if(h>.26)continue;const x=a*5+1+(hash(a,9609,b)*3|0),z=b*5+1+(hash(a,9610,b)*3|0),y=kolG(x,z);if(!RV73(gB)||y>=SL)continue;const t=h<.12?SL:y+1,m=h*100%1<.5?G_.BATU:G_.GAMP;for(let i=y+1;i<=t;i++){P(x,i,z,m,2);if(h*1000%1<.5)P(x+1,i,z,m,2)}}
+ for(let a=Math.floor((X-8)/27);a<=Math.floor((X+23)/27);a++)for(let b=Math.floor((Z-8)/27);b<=Math.floor((Z+23)/27);b++){if(hash(a,9611,b)>.5)continue;const x=a*27+4+(hash(a,9612,b)*19|0),z=b*27+4+(hash(a,9613,b)*19|0),y=kolG(x,z);if(!RV73(gB)||y>SL-2||!bersih(x,z))continue;const n=5+(hash(a,9614,b)*3|0),s=hash(a,9615,b)<.5;for(let i=0;i<n;i++)s?P(x+i-3,SL,z,B.LOG,2):P(x,SL,z+i-3,B.LOG,2)}}
+
 /* mengisi satu petak daratan. b0, sz, sy: alamat awal dan langkah z dan y di larik vox */
 function buatTanah(cx,cz,b0,sz,sy){const X=cx*16,Z=cz*16,tp=new Int8Array(484),bi=new Int8Array(484);
   /* lunak 1: hanya di tempat kosong; 2: di tempat kosong atau air */
@@ -1615,7 +1625,7 @@ function buatTanah(cx,cz,b0,sz,sy){const X=cx*16,Z=cz*16,tp=new Int8Array(484),b
     if(k===1){if(q<.012){const h=4+(g*4|0);for(let i=1;i<=h;i++)P(x,y+i,z,B.LOG);for(let j=0;j<h+1;j++){const w=Math.max(0,(h+1-j)*.42*(j%2?.7:1)),n=Math.min(3,Math.ceil(w));for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++)if(Math.hypot(a,b)<=w)P(x+a,y+2+j,z+b,F.LEAFT,1)}}}
     else if(k===2){if(q<.004){for(let i=1;i<2+g*3;i++)P(x,y+i,z,N_.BAMBU)}else if(q<.012)P(x,y+1,z,B.TUFT,1)}
     else if(y<-23||k!==5){if(q<(k===0?.026:k===5?.008:.003)){const h=4+(g*3|0);for(let i=1;i<=h;i++)P(x,y+i,z,B.LOG);for(let l=0;l<4;l++)for(let a=-2;a<3;a++)for(let b=-2;b<3;b++)if(Math.hypot(a,b)<=[2.5,2.5,1.5,1.1][l])P(x+a,y+h-1+l,z+b,G_.DAUN,1)}else if(q<(k===4?.2:.12))P(x,y+1,z,g<(k===4?.07:.03)?B.BLOOM:G_.ILALANG,1)}}
-  terumbu71(X,Z,P,(x,y,z)=>at(x-X,y,z-Z),tp,bi);
+  terumbu71(X,Z,P,(x,y,z)=>at(x-X,y,z-Z),tp,bi);sungai73(X,Z,P,(x,y,z)=>at(x-X,y,z-Z),tp,bi);
   for(let a=Math.floor((X-10)/72);a<=Math.floor((X+26)/72);a++)for(let b=Math.floor((Z-10)/72);b<=Math.floor((Z+26)/72);b++){const o=ruinLaut(a,b);if(o&&Math.abs(o.x-X-8)<18&&Math.abs(o.z-Z-8)<20)bangunLaut(o,P)}
   tanamBunga(X,Z,(x,y,z)=>at(x-X,y,z-Z),(x,y,z,b)=>{vox[b0+x-X+sz*(z-Z)+sy*(y&127)]=b},(x,z)=>tp[x-X+3+22*(z-Z+3)],(x,z)=>bi[x-X+3+22*(z-Z+3)]);pohonB(X,Z,P);pohonG(X,Z,P);pohon67(X,Z,P);bangun67(X,Z,P);{const o=bjDi();if(o&&Math.abs(o.x-X)<90&&Math.abs(o.z-Z)<90)bangunBajak(o,P,X,Z)}for(const o of dsDekat(X+8,Z+8,o3R))if(o.ph)desaPohon(o,P,X,Z);else if(o.id[0]!=='p')if(o.g===19&&o.w)jantungApi(o.w,P,X,Z),bangunDesa(o,P,(x,z,r)=>Math.abs(x-X-8)<r+9&&Math.abs(z-Z-8)<r+9);else bangunDesa(o,P,(x,z,r)=>Math.abs(x-X-8)<r+9&&Math.abs(z-Z-8)<r+9);
   return{tp,bi}}
@@ -8648,7 +8658,7 @@ const LTK={};
   const p0=pose;pose=(m,t)=>{p0(m,t);if(MK[m.kind].air&&m.g.visible)poseAir(m,t)}}
 const basahDi=(x,y,z)=>get(flr(x),flr(y),flr(z))===F.WATER;
 function poseAir(m,t){const L=LTK[m.kind],g=m.g,k=m.kind,s=(m.sc||1)*(1+(m.gbg||0)*.8);g.scale.setScalar(s);g.position.y-=k==='bintanglaut'||k==='gurita'?0:.12;if(k==='uburlaut'){const q=Math.sin(t*2.2+m.ph);g.scale.set(s*(1+q*.12),s*(1-q*.14),s*(1+q*.12));m.legs.forEach((l,i)=>{l.rotation.x=Math.sin(t*2.2+i+m.ph)*.35});return}
-  if(k==='gurita'){m.legs.forEach((l,i)=>{l.rotation.x=Math.sin(t*3+i*1.1+m.ph)*.35;l.rotation.z=(i%2?-1:1)*.35});return}if(L.dasar)return;
+  if(k==='gurita'){m.legs.forEach((l,i)=>{l.rotation.x=Math.sin(t*3+i*1.1+m.ph)*.35;l.rotation.z=(i%2?-1:1)*.35});return}if(L.apung){g.position.y+=Math.sin(t*2+m.ph)*.03;return}if(L.dasar)return;
   /* guru anak tidak punya vy, jadi miringnya dihitung dari gerak yang terlihat */
   const dy=m.y-(m.yL??m.y);m.yL=m.y;m.mr=(m.mr||0)+(clamp(-dy*14,-.9,.9)-(m.mr||0))*.12;if(k!=='kudalaut'){g.rotation.order='YXZ';g.rotation.x=m.mr;g.rotation.y+=Math.sin(t*(k==='paus'?1.4:L.lari?11:5)+m.ph)*(k==='paus'?.04:k==='belut'?.28:.13)}
   if(m.wings){const f=Math.sin(t*(k==='pari'?2.4:3)+m.ph)*.45;m.wings[0].rotation.z=f;m.wings[1].rotation.z=-f}}
@@ -8669,7 +8679,8 @@ function aiAir(m,dt,t,v,d){const L=LTK[m.kind],K=MK[m.kind],r=(K.r>1?1.6:.5);m.g
     if(m.kind==='lumba'&&m.y>SL-3&&d<40&&Math.random()<.45&&basahDi(m.x,m.y-1,m.z)&&!get(flr(m.x),SL+1,flr(m.z))&&get(flr(m.x),SL,flr(m.z))===F.WATER){m.y=SL+.4;m.vy=8;m.lmp=1;burst(m.x,SL+1,m.z,'#dff6ff',12);if(d<24)bunyiAir(m);return}if(m.kind==='lumba')m.ty=SL-1}
   const ds=Math.atan2(Math.sin((m.dt2??m.dir)-m.dir),Math.cos((m.dt2??m.dir)-m.dir)),bl=(L.lari||L.buas?5:2.2)*dt;m.dir+=clamp(ds,-bl,bl);
   const dx=Math.sin(m.dir),dz=Math.cos(m.dir),j=r+sp*dt;if(basahDi(m.x+dx*j,m.y+.2,m.z+dz*j)&&basahDi(m.x+dx*sp*dt,m.y+.2,m.z+dz*sp*dt)&&(r<1||basahDi(m.x+dx*2.6,m.y+1,m.z+dz*2.6))){m.x+=dx*sp*dt;m.z+=dz*sp*dt}else{m.dt2=m.dir+(m.id%2?1:-1)*1.7;m.dir+=(m.id%2?1:-1)*dt*3;m.ty=(m.ty??m.y)+dt*2}
-  if(!L.dasar){const ty=clamp((m.ty??m.y)-m.y,-1,1)*Math.min(1.8,sp)*dt,h=ty>0?(r>1?2.6:.8):-.15;if(basahDi(m.x,m.y+ty+h,m.z))m.y+=ty;else m.ty=m.y}}
+  if(L.lompat&&m.t>1.9&&!m.lpt&&d<36&&Math.random()<.4&&get(flr(m.x),SL,flr(m.z))===F.WATER&&!get(flr(m.x),SL+1,flr(m.z))&&[1.6,3,4.6].every(q=>basahDi(m.x+Math.sin(m.dir)*q,SL,m.z+Math.cos(m.dir)*q)&&!get(flr(m.x+Math.sin(m.dir)*q),SL+1,flr(m.z+Math.cos(m.dir)*q)))){m.lpt=1;m.y=SL+.4;m.vy=L.lompat;m.lmp=1;burst(m.x,SL+1,m.z,'#dff6ff',10);if(d<24)bunyiAir(m);return}if(m.t<1.9)m.lpt=0;
+  if(L.apung){if(basahDi(m.x,SL,m.z)){m.y=SL+.72;m.ty=m.y}}else if(!L.dasar){const ty=clamp((m.ty??m.y)-m.y,-1,1)*Math.min(1.8,sp)*dt,h=ty>0?(r>1?2.6:.8):-.15;if(basahDi(m.x,m.y+ty+h,m.z))m.y+=ty;else m.ty=m.y}}
 const bunyiAir=m=>{const to=srHidup()&&diTitik(m.x,m.y,m.z,24,srB.m);if(to)bunyi(['n',[1500,400],.4],.2,1,0,to)};
 /* siapa tinggal di mana: laut hangat, laut es, laut dalam, sungai */
 const LTD={hangat:['teri','badut','birunila','teri','badut','penyu','kudalaut','bintanglaut','buntal','pari','lumba'],es:['teri','narwal','anjinglaut','anjinglaut','narwal','bintanglaut'],dalam:['uburlaut','gurita','pari','paus','teri','uburlaut','birunila','lumba'],sungai:['mas','mas','teri']};
@@ -8677,10 +8688,10 @@ let lauT=2;
 function lautAda(v,r=44){return mobs.filter(m=>MK[m.kind].air&&Math.hypot(m.x-v.x,m.z-v.z)<r)}
 function lahirAir(v,r0,r1){const ada=lautAda(v),mx=TOUCH?24:36;if(ada.length>=mx||mobs.length>=170)return null;const mlm=day<.25;
   for(let i=0;i<14;i++){const a=Math.random()*6.283,r=r0+Math.random()*(r1-r0),x=flr(v.x+Math.cos(a)*r),z=flr(v.z+Math.sin(a)*r);if(!inB(x,1,z))continue;kolG(x,z);const y0=gT,dl=SL-y0,b=gB;if(dl<2||!basahDi(x,y0+1,z))continue;
-    const es=n2(x/230,z/230,61)<.36,zn=b!==-1&&b!==17?'sungai':es?'es':dl>10&&Math.random()<.6?'dalam':'hangat';
+    const es=n2(x/230,z/230,61)<.36,zn=b!==-1&&b!==17?(es?'sungaies':'sungai'):es?'es':dl>10&&Math.random()<.6?'dalam':'hangat';
     /* pemangsa: jarang, tidak di dekat titik awal, tidak di mode damai */
     let k=LTD[zn][rnd(LTD[zn].length)];if(b===-1&&dl>5&&!calm()&&!pemulaA(v)&&Math.random()<(mlm?.16:.08)&&ada.filter(m=>LTK[m.kind].buas).length<(diff>1?3:mlm?2:1))k=dl>10&&Math.random()<.5?'belut':'hiu';
-    const L=LTK[k];if((L.dl||0)>dl||ada.filter(m=>m.kind===k).length>=(L.n[1]>5?10:L.n[1]*2)||k==='paus'&&Math.random()<.4)continue;const y=L.dasar?y0+1:y0+1+Math.random()*Math.max(.2,dl-(k==='paus'?5:1.6)),n=L.n[0]+rnd(L.n[1]-L.n[0]+1),w=rnd(COAT[k]?.length||1);if(!basahDi(x,y+.2,z))continue;let kt;
+    const L=LTK[k];if((L.dl||0)>dl||ada.filter(m=>m.kind===k).length>=(L.n[1]>5?10:L.n[1]*2)||k==='paus'&&Math.random()<.4)continue;const y=L.apung?SL+.72:L.dasar?y0+1:y0+1+Math.random()*Math.max(.2,dl-(k==='paus'?5:1.6)),n=L.n[0]+rnd(L.n[1]-L.n[0]+1),w=rnd(COAT[k]?.length||1);if(!basahDi(x,y+.2,z))continue;let kt;
     for(let j=0;j<n;j++){const X=x+.5+(j?(Math.random()-.5)*2:0),Z=z+.5+(j?(Math.random()-.5)*2:0);if(!basahDi(X,y+.2,Z))continue;const m=L.buas?addFoe(k,X,y,Z,{lv:lvlDi(x,z)}):addMob(k,X,y,Z,w);m.wild=1;m.ty=y;if(j&&!L.dasar)m.kt=kt;else kt=m.id}return k}return null}
 function stepLaut(dt){if((lauT-=dt)>0)return;lauT=1.2;if(!inHost()||dK)return;for(const v of semuaP()){if(v.y>=0||v.x>DX0-200)continue;const n=lautAda(v,24).length;if(n<14)for(let i=0;i<3;i++)lahirAir(v,7,20);else lahirAir(v,18,32)}}
 Object.assign(VOK,{teri:['s',[1900,2400],.03,{r:5,g:.05}],badut:['s',[620,980],.07,{r:3,rs:1.12}],birunila:['s',[880,540],.06,{r:4,rs:.9}],mas:['s',[440,300],.09,{r:2,n:.4,nf:900}],buntal:['s',[180,520],.4,{vb:[14,2],n:.3,nf:700}],kudalaut:['t',[1240,1310],.05,{r:6,h:2.4,g:.04}],bintanglaut:['s',[1320,1760],.3,{h:1.5,a:.08}],gurita:['s',[260,120,310],.34,{r:2,vb:[9,3],n:.2,nf:360}],penyu:['s',[210,165,190],.9,{a:.25,n:.35,nf:300}],pari:['s',[294,440,330],1.2,{vb:[3,1],a:.4,h:2,hv:.2}],lumba:['s',[2600,4200,3100],.13,{r:4,am:[55,.6]}],uburlaut:['s',[784,1046,880],1.1,{h:2.01,vb:[4,.6],a:.4}],paus:['s',[150,290,120,210],3,{vb:[2,1],a:.7,h:1.5,hv:.35}],narwal:['s',[1100,700,1500],.5,{am:[34,.7],h:1.33}],anjinglaut:['w',[330,520,300],.32,{r:3,bp:900,am:[24,.4]}],hiu:['w',[70,96,58],1,{lp:300,n:.6,nf:180,a:.3}],belut:['q',[110,1800],.22,{r:3,am:[90,.9],lp:2600}]});
@@ -11877,9 +11888,14 @@ const IK71=(()=>{const N=0x1a1a26,W=0xffffff,mt=(x,y,z)=>[[W,-x-.12,y-.1,z-.2,x+
  [bd(0x2ad0b8,0xff7a9a,5.2,4,1.1,[[0xff7a9a,-1.2,-.6,-2.6,1.2,.2,2.4],[0xffe07a,-1.2,-2,2.4,1.2,-.6,3.2]]),[2,5],1.5,2.2,1.15,1],
  [bd(0x7ae83a,0xd0ff6a,3,2.6,.6),[12,22],2.2,2.6,.55,3],
  [bd(0xff3a4a,0xffffff,3.8,3.4,.8,[[W,-.9,-.3,-2,.9,.4,2]]),[5,9],1.6,1.9,.8,3],
- [bd(0xc8e8ff,0x7ac0ff,3.6,2.2,.6),[16,26],2.8,3,.6,7]]})();
+ [bd(0xc8e8ff,0x7ac0ff,3.6,2.2,.6),[16,26],2.8,3,.6,7],
+ /* ikan sungai */
+ [bd(0x3a8aff,0xff4a4a,2.8,2,.55,[[0xff3a3a,-.6,-1,-2.4,.6,-.1,.6],[0x7af0ff,-.62,.1,-1.6,.62,.5,1.8]]),[8,14],1.4,1,.5,0],
+ [bd(0xc8c0a8,0xff8a2a,2.4,2,.55,[[0xffb03a,-.35,-2.4,-6,.35,2.4,-3.2],[0x4a5aff,-.36,-1,-5,.36,.8,-3.8]]),[5,9],1.1,.9,.6,0],
+ [bd(0xb8c8c0,0x8a9a78,3.4,1.9,.6,[[0x4a5a48,-.65,.1,-2,.65,.5,2.4]]),[8,14],2,1.1,.6,0],
+ [bd(0x3ab8d8,0xff7a3a,3.6,3.2,.7,[[0xffc84a,-.75,-1.6,-2,.75,-.2,1.2]]),[4,8],1.5,1,.7,0]]})();
 let ik71=null,kw71=[],kwT71=0;const JG71=()=>TOUCH?9:18,V71=new T.Vector3();
-function lahirKw71(jauh){for(let i=0;i<8;i++){const a=Math.random()*6.283,r=(jauh?22:7)+Math.random()*16,x=pl.x+Math.cos(a)*r,z=pl.z+Math.sin(a)*r;if(!inB(flr(x),1,flr(z)))continue;const g=kolG(flr(x),flr(z)),dl=SL-g;if(!laut71(gB)||dl<4||rapat71(x,z)<.34&&Math.random()<.65)continue;const y=g+1.5+Math.random()*Math.min(9,dl-3);if(!basahDi(x,y,z)||!basahDi(x,y+1,z))continue;const es=dingin71(x,z);let j=rnd(IK71.length);if(es&&!(IK71[j][5]&4)&&Math.random()<.7)j=9;const I=IK71[j],n=I[1][0]+rnd(I[1][1]-I[1][0]+1);kw71.push({j,x,y,z,a:Math.random()*6.283,t:0,ty:y,p:1,o:Array.from({length:n},()=>[Math.random()*6.283,(.35+Math.random()*.65)*I[3],(Math.random()-.5)*I[3]*.9,.5+Math.random()*.9,.8+Math.random()*.4,null])});return}}
+function lahirKw71(jauh){for(let i=0;i<8;i++){const a=Math.random()*6.283,r=(jauh?22:7)+Math.random()*16,x=pl.x+Math.cos(a)*r,z=pl.z+Math.sin(a)*r;if(!inB(flr(x),1,flr(z)))continue;const g=kolG(flr(x),flr(z)),dl=SL-g,sg=RV73(gB)&&dl>2;if(!sg&&(!laut71(gB)||dl<4||rapat71(x,z)<.34&&Math.random()<.65))continue;const y=g+1.5+Math.random()*Math.min(9,dl-3);if(!basahDi(x,y,z)||!basahDi(x,y+1,z))continue;const es=dingin71(x,z);let j=sg?10+rnd(4):rnd(10);if(!sg&&es&&!(IK71[j][5]&4)&&Math.random()<.7)j=9;const I=IK71[j],n=I[1][0]+rnd(I[1][1]-I[1][0]+1);kw71.push({j,x,y,z,a:Math.random()*6.283,t:0,ty:y,p:1,o:Array.from({length:n},()=>[Math.random()*6.283,(.35+Math.random()*.65)*I[3],(Math.random()-.5)*I[3]*.9,.5+Math.random()*.9,.8+Math.random()*.4,null])});return}}
 function ikan71(dt){if(!di71()){if(ik71?.visible){ik71.visible=false;kw71=[]}return}if(!ik71){ik71=new T.Group();ik71.m=IK71.map(([b],i)=>{const m=new T.InstancedMesh(vox3('ik71'+i,b),MI71,100);m.count=0;m.frustumCulled=false;ik71.add(m);return m});scene.add(ik71)}ik71.visible=true;
  if((kwT71-=dt)<0){kwT71=.4;kw71=kw71.filter(k=>Math.hypot(k.x-pl.x,k.z-pl.z)<48);if(kw71.length<JG71())lahirKw71(kw71.length>5&&selam)}
  const n=IK71.map(()=>0),d1=Math.min(dt,.05);for(const k of kw71){const I=IK71[k.j],dx=k.x-pl.x,dz=k.z-pl.z,d=Math.hypot(dx,dz,k.y-pl.y-1);let v=I[2];if(d<4.2){v*=2.6;const w=Math.atan2(dx,dz);k.a+=Math.sin(w-k.a)*d1*6}if((k.t-=dt)<0){k.t=2+Math.random()*4;k.b=(Math.random()-.5)*.9;const g=kolG(flr(k.x),flr(k.z));k.ty=clamp(g+1.6+Math.random()*7,g+1.5,SL-1.4)}k.a+=(k.b||0)*d1;const X=Math.sin(k.a),Z=Math.cos(k.a);if(basahDi(k.x+X*1.8,k.y,k.z+Z*1.8)){k.x+=X*v*d1;k.z+=Z*v*d1}else{k.a+=d1*3.2;k.ty=Math.min(SL-1.4,k.y+1.5)}const ny=k.y+clamp(k.ty-k.y,-1,1)*.8*d1;if(basahDi(k.x,ny+(ny>k.y?.5:-.5),k.z))k.y=ny;
@@ -11891,8 +11907,8 @@ function ikan71(dt){if(!di71()){if(ik71?.visible){ik71.visible=false;kw71=[]}ret
  D={kepe:[LG?'Butterflyfish':'Kepe-kepe',1.7,[3,5],[[0xffe04a,0xffffff],[0xffffff,0xff9a3a],[0xffb8e0,0x7a4ad0]],1.35,([c,w])=>S0([[c,-.9,0,-3,.9,6.6,2],[c,-.7,1,2,.7,5.4,3.2],[w,-.5,2.2,3.2,.5,3.6,5],[N,-1,.6,1.2,1,6.2,2],[w,-1,.3,-2,1,6.4,-1],[w,-.3,1.6,-5.4,.3,5,-3],[c,-.3,6.6,-2.6,.3,8,1],[c,-.3,-1.2,-2,.3,0,1],[N,-1.02,4,-2.8,1.02,5.4,-1.8],...iw(.8,3.6,2.2)])],
  bidadari:[LG?'Angelfish':'Ikan Bidadari',1.5,[2,3],[[0x2a4ad8,0xffd83a],[0xffd83a,0x3a8aff],[0xff7ab8,0x7af0e0]],1.6,([c,w])=>S0([[c,-1.1,0,-3.6,1.1,7,2.6],[c,-.8,1.4,2.6,.8,5.6,4.4],...[-2.6,-.8,1].map(z=>[w,-1.2,.2,z,1.2,6.8,z+.7]),[w,-.3,1.4,-6.4,.3,5.6,-3.6],[w,-.3,7,-4.8,.3,9.4,0],[w,-.3,-2.2,-4.8,.3,0,0],...iw(.95,3.8,2.7)])],
  kakaktua:[LG?'Parrotfish':'Ikan Kakaktua',2,[1,3],[[0x2ad0b8,0xff6a9a],[0x5a8aff,0xffd24a],[0x8ae04a,0xff8a3a]],1.7,([c,w])=>S0([[c,-1.6,0,-4.6,1.6,5,3.4],[c,-1.3,.6,3.4,1.3,4.4,5.4],[w,-1.7,1.8,-4,1.7,2.8,3],[w,-1.35,.6,4.4,1.35,1.8,5.6],[0xfff8e0,-.7,1.4,5.4,.7,2.6,6],[c,-1,.8,-6.6,1,4.2,-4.6],[w,-.3,.2,-9,.3,4.8,-6.6],[w,-.3,5,-3.6,.3,6.4,2],[w,-3.4,1.6,.2,3.4,2.1,1.8],...iw(1.3,3,3.5)])],
- singa:[LG?'Lionfish':'Ikan Singa',.9,[1,2],[[0xe0503a,0xfff0e0],[0xb03a6a,0xffe0f0]],1.6,([c,w])=>S0([[c,-1.4,0,-3.4,1.4,4,3],[w,-1.5,-.1,-2.4,1.5,4.1,-1.7],[w,-1.5,-.1,-.6,1.5,4.1,.1],[w,-1.5,-.1,1.2,1.5,4.1,1.9],[c,-1,.6,3,1,3.2,4.6],[w,-.3,.4,-6.4,.3,3.8,-3.4],...[-2.8,-1.4,0,1.4].map((z,i)=>[i&1?w:c,-.2,4,z-.2,.2,8.4-i*.5,z+.3]),...[-1,1].flatMap(s=>[0,1,2,3].map(i=>[i&1?w:c,s<0?-5.4+i*.4:1.4,.6+i*.9,-1.6+i*.5,s<0?-1.4:5.4-i*.4,1.1+i*.9,-.9+i*.5])),...iw(1.2,2.2,3)])]};
- for(const k in D){const [nm,sp,n,ws,sc,s]=D[k];LTK[k]={nm,sp,n,sc,ws,lari:1};MK[k]={nm,hp:8,tame:1,air:1,r:.45,c:.3,eat:BENIH,prod:()=>[305,1],per:90,no:LG?'Nothing to take yet':'Belum ada yang bisa diambil lagi'};COAT[k]=ws;SHAPE[k]=s;BUILD[k]=(g,m)=>{shape(g,m,k,VM);m.sc=sc;g.scale.setScalar(sc)};KINDS.push(k);VOK[k]=VOK.badut}LTD.hangat.push('kepe','bidadari','kakaktua','singa','kepe','kakaktua','bidadari');LTD.dalam.push('bidadari','kakaktua')}
+ lepu:[LG?'Lionfish':'Ikan Lepu Ayam',.9,[1,2],[[0xe0503a,0xfff0e0],[0xb03a6a,0xffe0f0]],1.6,([c,w])=>S0([[c,-1.4,0,-3.4,1.4,4,3],[w,-1.5,-.1,-2.4,1.5,4.1,-1.7],[w,-1.5,-.1,-.6,1.5,4.1,.1],[w,-1.5,-.1,1.2,1.5,4.1,1.9],[c,-1,.6,3,1,3.2,4.6],[w,-.3,.4,-6.4,.3,3.8,-3.4],...[-2.8,-1.4,0,1.4].map((z,i)=>[i&1?w:c,-.2,4,z-.2,.2,8.4-i*.5,z+.3]),...[-1,1].flatMap(s=>[0,1,2,3].map(i=>[i&1?w:c,s<0?-5.4+i*.4:1.4,.6+i*.9,-1.6+i*.5,s<0?-1.4:5.4-i*.4,1.1+i*.9,-.9+i*.5])),...iw(1.2,2.2,3)])]};
+ for(const k in D){const [nm,sp,n,ws,sc,s]=D[k];LTK[k]={nm,sp,n,sc,ws,lari:1};MK[k]={nm,hp:8,tame:1,air:1,r:.45,c:.3,eat:BENIH,prod:()=>[305,1],per:90,no:LG?'Nothing to take yet':'Belum ada yang bisa diambil lagi'};COAT[k]=ws;SHAPE[k]=s;BUILD[k]=(g,m)=>{shape(g,m,k,VM);m.sc=sc;g.scale.setScalar(sc)};KINDS.push(k);VOK[k]=VOK.badut}LTD.hangat.push('kepe','bidadari','kakaktua','lepu','kepe','kakaktua','bidadari');LTD.dalam.push('bidadari','kakaktua')}
 /* menemukan terumbu dicatat */
 let tm71=0;{const g0=rpgGambar;rpgGambar=dt=>{g0(dt);wk71.value=T0%4000;hias71(dt);ikan71(dt);if((tm71-=dt)<0){tm71=1;if(selam&&di71()&&!RG.lh.trb71&&rapat71(pl.x,pl.z)>.44&&dalam62(pl.x,pl.z)>5){RG.lh.trb71=1;gain(20);catat2('terumbu71');lokasi(LG?'Coral Reef':'Terumbu Karang',LG?'Home of the colorful fish':'Rumah ikan warna-warni')}}}}
 PRS.push(['trb1',LG?'Reef Friend':'Sahabat Terumbu',LG?'Dive into a coral reef':'Menyelam di terumbu karang','terumbu71',1]);
@@ -11904,6 +11920,157 @@ function dlmKam72(){const c=cam.position,x=flr(c.x),y=flr(c.y),z=flr(c.z),W=F.WA
 function kamAir72(){const s=dlmKam72();if(ka72?s<-.05:s>.05)ka72=!ka72;if(ka72&&s<.13)cam.position.y-=.13-s;else if(!ka72&&s>-.13)cam.position.y+=s+.13;
  const f=scene.fog;let o=0,j=(RJ*16-6)*wlKb,d=j*.34;if(ka72){if(ks68){o=.1;j=88;d=10}else if(pl.x<DX0-200&&!dK){o=.2;j=dyA()?62:48;d=4}else{o=.45;j=dyA()?46:26;d=1}}$('#wet').style.opacity=o;f.far=j;f.near=d}
 {const p0=camStep;camStep=dt=>{p0(dt);kamAir72()}}
+/* ---------- hewan sungai: semuanya hewan sungguhan ---------- */
+{const N=0x1a1a26,W=0xffffff,iw=(w,y,z)=>[[W,-w-.1,y-.2,z-.2,w+.1,y+1,z+1],[N,-w-.2,y,z,w+.2,y+.8,z+.8]],S0=b=>({hp:[0,0,0],l:[[0xffffff,-.05,-.05,-.05,.05,.05,.05]],lp:[[0,3,0]],b}),tw=(c,x0,y0,z0,x1,y1,z1)=>[[c,x0,y0,z0,x1,y1,z1],[c,-x1,y0,z0,-x0,y1,z1]];
+ const D={
+ salmon:[{sp:3.4,n:[2,4],lari:1,lompat:6.4,sc:1.5},[[0xd8503a,0x5a7a4a],[0x8a9ab0,0xe8eef4]],([c,w])=>S0([[c,-1.3,0,-4.6,1.3,3.4,3.4],[w,-1.1,.3,3.4,1.1,3.1,6],[w,-1.35,2.6,-4,1.35,3.5,3],[c,-.9,.5,-6.6,.9,2.9,-4.6],[w,-.3,-.2,-9,.3,3.8,-6.6],[w,-.3,3.4,-1.4,.3,4.8,1],[w,-2.4,.5,1.4,2.4,.9,2.6],...iw(1.1,1.8,4)])],
+ lele:[{sp:1,n:[1,2],sc:1.5},[[0x4a4a50,0xc8c0b0],[0x6a5a48,0xd8ccb0]],([c,w])=>S0([[c,-2.2,0,1,2.2,2.6,5.4],[c,-1.6,.1,-3,1.6,2.8,1],[c,-1,.3,-7.6,1,2.6,-3],[w,-1.9,-.2,-2,1.9,.6,5],[c,-.3,-.2,-9.6,.3,3.2,-7.6],[c,-.25,2.8,-6.4,.25,3.8,.4],...tw(N,2,.9,5,4.6,1.2,5.4),...tw(N,1.2,.5,5.2,1.5,.8,8),...tw(N,.4,.3,5.2,.7,.6,7.2),...iw(1.9,1.8,3.8)])],
+ aksolotl:[{sp:.8,n:[1,2],sc:1.35},[[0xffc0d4,0xff6a94],[0xf4e6c0,0xff8a7a],[0x5a5a64,0x9a6a8a]],([c,w])=>S0([[c,-2.9,.6,2,2.9,4.2,6.2],[c,-1.9,.5,-4,1.9,3.4,2],[c,-.9,.6,-9.6,.9,3,-4],[w,-.25,2.6,-9.4,.25,4.2,-1],...tw(w,2.9,3.6,2.4,5.4,4.4,3),...tw(w,2.9,2.3,2.2,5.8,3.1,2.8),...tw(w,2.9,1,2.4,5.2,1.8,3),...tw(c,1.9,-.4,.6,3.4,.6,1.6),...tw(c,1.9,-.4,-3.4,3.4,.6,-2.4),...tw(N,2.2,2.6,4.6,3.05,3.5,5.5),[w,-1.1,1.5,6.1,1.1,1.8,6.35]])],
+ berang:[{sp:3,n:[2,3],ramah:1,sc:1.45},[[0x7a5236,0xe0c8a4],[0x5a4030,0xd0b490]],([c,w])=>S0([[c,-2.2,.2,-6,2.2,4.4,3.4],[w,-1.8,0,-5,1.8,1.2,3.4],[c,-2.1,1.4,3.4,2.1,5.4,7],[w,-1.5,1.5,6.6,1.5,3.4,8.1],[N,-.6,3,7.9,.6,3.8,8.4],[c,-1.2,.8,-10,1.2,3,-6],[c,-.8,1,-13.4,.8,2.4,-10],...tw(c,1.7,4.8,4,2.5,6,4.8),...tw(c,1.8,-.8,1.4,3,.8,3.2),...tw(c,1.8,-.8,-5.4,3.2,.6,-3.4),...tw(N,1,3.8,6.7,1.8,4.7,7.2)])],
+ platipus:[{sp:1.6,n:[1,2],sc:1.4},[[0x6a4a34,0xd8b088],[0x4e3a2e,0xc8a480]],([c,w])=>S0([[c,-2.7,.2,-5,2.7,3.8,3.4],[w,-2.3,0,-4.4,2.3,1,3],[c,-2,.8,3.4,2,3.6,5.8],[0x3a4048,-2.1,.7,5.8,2.1,1.7,9.4],[c,-2,.8,-10.4,2,2,-5],...tw(0x3a4048,2.2,-.2,1,4.8,.4,3.4),...tw(0x3a4048,2.2,-.2,-4.6,4.2,.4,-2.6),...tw(N,1.4,2.6,4.8,2.1,3.3,5.5)])],
+ lobster:[{sp:.3,dasar:1,n:[1,3],sc:1.1},[[0xc8482c,0xf09a6a],[0x3a6ab0,0x8ab4e0],[0x7a6038,0xb89860]],([c,w])=>S0([[c,-1.5,.8,-1,1.5,3,3.4],...[0,1,2,3].map(i=>[i&1?w:c,-1.4+i*.12,.7,-2.4-i*1.4,1.4-i*.12,2.6-i*.2,-1-i*1.4]),[w,-2.2,.6,-8,2.2,1.2,-6.4],...tw(c,1.4,.9,2.6,3.2,1.7,3.6),...tw(c,2.2,.7,3.4,4.6,2.3,6.6),...tw(w,2.4,.9,6.6,3.1,2,8),...tw(w,3.7,.9,6.6,4.4,2,8),...tw(c,1.4,0,-.6,3.4,.6,0),...tw(c,1.4,0,.8,3.6,.6,1.4),...tw(N,.5,2.8,3,1.2,3.6,3.7),...tw(w,.3,2,3.4,.6,2.3,9)])],
+ mandarin:[{sp:1,n:[2,3],apung:1,sc:1.25},[[0xe88a3a,0x3a5ab0],[0xa8988a,0xd8ccbe]],([c,w])=>{const j=c===0xe88a3a;return S0([[j?0xb08a5a:c,-2.8,0,-4.6,2.8,3.6,3.4],[j?0x6a3a7a:w,-2.4,.4,2.6,2.4,3.8,4.4],[W,-2.5,0,-4,2.5,1,3],...tw(c,2.2,2.6,-3.8,3.1,j?6.4:4.2,.6),[w,-1.4,2.4,-7,1.4,3.8,-4.6],[j?W:c,-1.7,4,2.4,1.7,7.6,5.8],[j?0x2f8a5a:c,-1.3,7,.6,1.3,8.4,4.8],[c,-1.9,3.4,2.8,1.9,5.4,5],[j?0xe0483c:0x6a6a70,-.9,4.8,5.8,.9,5.8,7.6],...tw(N,1.3,5.9,4.2,1.85,6.7,5)])}],
+ angsa:[{sp:1.1,n:[2,2],apung:1,sc:1.45},[[0xffffff,0xf4a03a],[0xf4f4fa,0xf08a2a]],([c,w])=>S0([[c,-3.2,0,-5.4,3.2,4,3.8],...tw(c,2.8,1.4,-6.2,3.9,5.6,2),[c,-1.6,2.6,-7.8,1.6,4.6,-5.4],[c,-1.1,3,2.8,1.1,9,4.8],[c,-1,8.6,3.4,1,13,5.2],[c,-1.3,12,3.6,1.3,14.6,6.8],[w,-.8,12.2,6.8,.8,13.3,9.2],[N,-1,12.9,6.3,1,13.9,7.1],...tw(N,.95,13.1,5.5,1.4,13.8,6.2)])]};
+ const M={salmon:[305,1],berang:[305,1],mandarin:[309,1],angsa:[309,1]};
+ for(const k in D){const [L,ws,s]=D[k];LTK[k]=L;MK[k]={nm:k,hp:8,tame:1,air:1,r:.45,c:.3,eat:[305,...BENIH],...(M[k]?{prod:()=>M[k],per:110,no:LG?'Nothing to take yet':'Belum ada yang bisa diambil lagi'}:{})};COAT[k]=ws;SHAPE[k]=s;BUILD[k]=(g,m)=>{shape(g,m,k,VM);m.sc=L.sc;g.scale.setScalar(L.sc)};KINDS.push(k);VOK[k]=VOK[{berang:'anjinglaut',mandarin:'bebek',angsa:'bebek'}[k]||'mas']}
+ LTD.sungai=['mas','mas','salmon','salmon','lele','aksolotl','berang','berang','platipus','lobster','mandarin','mandarin','angsa','angsa'];LTD.sungaies=['salmon','salmon','berang','berang','lele','lobster']}
+/* katak, bangau, dan hewan darat lain datang minum di tepi sungai */
+let tpT73=3;{const p0=stepLaut;stepLaut=dt=>{p0(dt);if((tpT73-=dt)>0)return;tpT73=3.5;if(!inHost()||dK||mobs.length>=125)return;for(const v of semuaP()){if(v.y>=0||v.x>DX0-200||mobs.filter(m=>m.tp73&&Math.hypot(m.x-v.x,m.z-v.z)<46).length>=6)continue;for(let i=0;i<14;i++){const a=Math.random()*6.283,r=12+Math.random()*20,x=flr(v.x+Math.cos(a)*r),z=flr(v.z+Math.sin(a)*r);if(!inB(x,1,z))continue;const y=kolG(x,z),k=gB;if(y<SL||y>SL+2||k===-1||k===17||!sgDkt(x,z,3)||dsDekat(x,z,24).length||tanahAt(x,z)!==y||get(x,y+1,z)&&!BL[get(x,y+1,z)].plant||get(x,y+2,z))continue;
+ const es=n2(x/230,z/230,61)<.36,l=es?['rubah','rusa','bangau']:['katak','katak','katak','bangau','kura','kapibara','rusa','bebek'],q=l[rnd(l.length)];for(let j=0;j<(q==='katak'?1+rnd(3):1);j++){const m=addMob(q,x+.5+j*.35,y+1,z+.5,rnd(COAT[q]?.length||1));m.wild=1;m.tp73=1}break}}}}
+/* ---------- hiasan sungai: kerikil, rumput air, teratai, dan gelagah ---------- */
+const HS73=(()=>{const W=0xffffff,D=0xc8c8c8,G=0x4a9a4a,k=[];
+ k.push([[[W,-5,-.4,-2,-1,2.2,1.6],[D,.4,-.4,-4,4,1.6,-.8],[W,1.2,-.4,1.4,3.6,1.8,4],[D,-3.4,-.4,3,-1.4,1.2,4.8],[D,-1.4,-.4,-5.4,.2,1,-4]],['#9a948a','#7c8088','#b0a490','#8a7462','#a8b0b4']]);
+ k.push([[0,1,2,3,4,5].map(i=>{const a=i*2.4,r=.8+i*.6,x=Math.cos(a)*r,z=Math.sin(a)*r;return[i&1?D:W,x-.4,0,z-.4,x+.4,10+(i*5)%11,z+.4]}),['#4aa84a','#78b83a','#3a9a6a']]);
+ k.push([[[W,-5,0,-4,5,.5,4],[W,-4,0,-5,4,.5,5],[D,-.4,.5,-4.6,.4,.7,1],[W,6,0,2,11,.5,6],[D,8.2,.5,2.2,8.8,.7,4.4]],['#4aa84a','#5ab85a','#3a9858']]);
+ k.push([[[G,-5,0,-4,5,.5,4],[G,-4,0,-5,4,.5,5],[W,-2.6,.5,-.9,2.6,1.8,.9],[W,-.9,.5,-2.6,.9,1.8,2.6],[W,-1.8,1.2,-1.8,1.8,2.8,1.8],[0xffe06a,-.8,2.6,-.8,.8,3.5,.8]],['#ff8ac0','#ffffff','#ffd0e4','#c89aff']]);
+ k.push([[...[[-2.6,-1,24],[0,1.6,30],[2.4,-1.4,20]].flatMap(([x,z,h])=>[[0x6a9a3a,x-.35,0,z-.35,x+.35,h,z+.35],[0x7a4a26,x-1,h-8,z-1,x+1,h-2,z+1]]),...[[-4,1,15],[1.6,3,17],[4,.6,13],[-1.4,-3.4,16]].map(([x,z,h])=>[W,x-.5,0,z-.25,x+.5,h,z+.25])],['#6ab04a','#8ab84a','#a8b85a']]);return k})();
+let hs73=null,hsC73=new Map(),hsP73=[1e9,0,1e9],hsT73=0;
+function petakHias73(cx,cz){const k=cx+','+cz;let l=hsC73.get(k);if(l)return l;l=[];for(let z=cz*16;z<cz*16+16;z++)for(let x=cx*16;x<cx*16+16;x++){const h=hash(x,9621,z);if(h>.5)continue;const y=kolG(x,z),b=gB,q=hash(x,9622,z),g=hash(x,9623,z),air=RV73(b)&&y<SL;if(air){if(h<.13)l.push([x,y,z,0,g]);else if(h<.22)l.push([x,y,z,1,g]);else if(b!==14&&n2(x/11,z/11,182)>.6&&h<.42)l.push([x,SL,z,q<.62?2:3,g]);if(y===SL-1&&h>.24&&b!==14)l.push([x,y,z,4,g])}else if(b!==-1&&b!==17&&y<=SL+1&&h<.34&&sgDkt(x,z,2))l.push([x,y,z,h<.2?0:4,g])}if(hsC73.size>220)hsC73.delete(hsC73.keys().next().value);hsC73.set(k,l);return l}
+function hias73(){if(!di71()){if(hs73?.visible)hs73.visible=false;return}const N=TOUCH?170:360,R=TOUCH?2:3;if(!hs73){hs73=new T.Group();hs73.m=HS73.map(([b],i)=>{const m=new T.InstancedMesh(vox3('hs73'+i,b),MT71,N);m.count=0;m.frustumCulled=false;m.setColorAt(0,K71.set('#fff'));hs73.add(m);return m});scene.add(hs73)}
+ hs73.visible=true;if(hsT73>T0&&hsT73<T0+4&&Math.hypot(pl.x-hsP73[0],pl.z-hsP73[2])<5)return;
+ const cx=flr(pl.x)>>4,cz=flr(pl.z)>>4,Q=[],n=HS73.map(()=>0);let baru=0;for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++)Q.push([a*a+b*b,cx+a,cz+b]);Q.sort((p,q)=>p[0]-q[0]);for(const [,a,b] of Q){if(!hsC73.has(a+','+b)&&baru++>1)continue;for(const [x,y,z,j,h] of petakHias73(a,b)){if(n[j]>=N||!inB(x,1,z))continue;const di=get(x,y,z),at=get(x,y+1,z);if(j===2||j===3?di!==F.WATER||at:!solid(x,y,z)||at&&at!==F.WATER)continue;const s=(j===0?.7:.8)+h*.6;O71.position.set(x+.3+h*.4,j===2||j===3?SL+.89:y+1,z+.7-h*.4);O71.rotation.set(0,h*31,0);O71.scale.setScalar(s);O71.updateMatrix();hs73.m[j].setMatrixAt(n[j],O71.matrix);const C=HS73[j][1];hs73.m[j].setColorAt(n[j]++,K71.set(C[(h*97|0)%C.length]))}}
+ hs73.m.forEach((m,i)=>{m.count=n[i];m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true});hsT73=T0+(baru>2?.05:2.5);hsP73=[pl.x,0,pl.z]}
+/* ---------- capung melayang di atas sungai pada siang hari ---------- */
+let cp73=null,cpL73=[],cpT73=0;const wk73={value:0};
+function capung73(dt){const on=di71()&&day>.35&&!selam;if(!on){if(cp73)cp73.visible=false;cpL73=[];return}if(!cp73){const mt=new T.MeshLambertMaterial({vertexColors:true});mt.onBeforeCompile=s=>{s.uniforms.uWk=wk73;s.vertexShader='uniform float uWk;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y+=sin(uWk*46.+float(gl_InstanceID)*2.)*max(abs(transformed.x)-.05,0.)*.45;')};mt.customProgramCacheKey=()=>'cp73';cp73=new T.InstancedMesh(vox3('cp73',[[0xffffff,-.45,0,-5,.45,.9,1],[0xffffff,-.7,-.2,.6,.7,1.2,2.4],[0x2a2a34,-.9,0,2.2,.9,1,3.2],[0xe4f4ff,.4,.8,.8,6,1,1.9],[0xe4f4ff,-6,.8,.8,-.4,1,1.9],[0xd4e8ff,.4,.8,-.8,5,1,.3],[0xd4e8ff,-5,.8,-.8,-.4,1,.3]]),mt,12);cp73.frustumCulled=false;cp73.setColorAt(0,K71.set('#fff'));scene.add(cp73)}
+ cp73.visible=true;wk73.value=T0%900;if((cpT73-=dt)<0){cpT73=.5;cpL73=cpL73.filter(c=>Math.hypot(c.x-pl.x,c.z-pl.z)<34);if(cpL73.length<(TOUCH?6:11))for(let i=0;i<8;i++){const a=Math.random()*6.283,r=5+Math.random()*20,x=pl.x+Math.cos(a)*r,z=pl.z+Math.sin(a)*r,y=kolG(flr(x),flr(z));if(!RV73(gB)||y>=SL)continue;cpL73.push({x,z,y:SL+1.6+Math.random()*1.4,a:Math.random()*6.283,w:['#3ad0ff','#ff5a4a','#5ae07a','#ffb03a','#a07aff'][rnd(5)],t:0,v:0,gx:x,gz:z});break}}
+ let n=0;for(const c of cpL73){if((c.t-=dt)<0){c.t=.6+Math.random()*1.8;const a=Math.random()*6.283,x=c.x+Math.cos(a)*3.5,z=c.z+Math.sin(a)*3.5,y=kolG(flr(x),flr(z));if(y<=SL){c.gx=x;c.gz=z}c.gy=SL+1.4+Math.random()*1.6}const dx=c.gx-c.x,dz=c.gz-c.z,f=1-Math.exp(-dt*3.2);if(Math.hypot(dx,dz)>.3)c.a=Math.atan2(dx,dz);c.x+=dx*f;c.z+=dz*f;c.y+=((c.gy??c.y)-c.y)*f*.6;if(solid(flr(c.x),flr(c.y),flr(c.z)))c.y+=dt*4;O71.position.set(c.x,c.y+Math.sin(T0*3+n)*.05,c.z);O71.rotation.set(0,c.a,0);O71.scale.setScalar(1.15);O71.updateMatrix();cp73.setMatrixAt(n,O71.matrix);cp73.setColorAt(n++,K71.set(c.w));if(n>11)break}cp73.count=n;cp73.instanceMatrix.needsUpdate=true;if(cp73.instanceColor)cp73.instanceColor.needsUpdate=true}
+{const g0=rpgGambar;rpgGambar=dt=>{g0(dt);hias73();capung73(dt)}}
+TIPS.push([LG?/river|otter|swan|platypus/i:/sungai|berang|angsa|platipus/i,LG?'Rivers are home to otters, salmon, platypuses, swans, and more. Click an animal to learn its name.':'Di sungai ada berang-berang, salmon, platipus, angsa, dan lainnya. Klik hewannya untuk tahu namanya.']);
+/* ---------- kartu nama hewan: muncul saat hewan diklik ----------
+   kode|nama|name|fakta|fact ; kode berawalan * tidak mengganti nama yang sudah dipakai permainan */
+const NH73={};`kucing|Kucing|Cat|Kucing tidur 12 sampai 16 jam sehari.|Cats sleep 12 to 16 hours a day.
+anjing|Anjing|Dog|Hidung anjing jauh lebih tajam daripada hidung kita.|A dog's nose is far sharper than ours.
+rubah|Rubah|Fox|Rubah bisa mendengar tikus di bawah salju.|Foxes can hear mice under the snow.
+nuri|Nuri|Parrot|Nuri pandai menirukan suara.|Parrots are good at copying sounds.
+kura|Kura-kura|Turtle|Tempurung kura-kura menyatu dengan tulangnya.|A turtle's shell is part of its skeleton.
+kelinci|Kelinci|Rabbit|Gigi kelinci tumbuh terus seumur hidup.|A rabbit's teeth never stop growing.
+kambing|Kambing|Goat|Pupil mata kambing berbentuk persegi panjang.|A goat's pupils are shaped like rectangles.
+kerbau|Kerbau|Buffalo|Kerbau suka berendam di lumpur supaya sejuk.|Buffaloes cool off by lying in mud.
+kuda|Kuda|Horse|Kuda bisa tidur sambil berdiri.|Horses can sleep standing up.
+bebek|Bebek|Duck|Bulu bebek berminyak, jadi air langsung mengalir jatuh.|Duck feathers are oily, so water rolls right off.
+rusa|Rusa|Deer|Tanduk rusa lepas lalu tumbuh lagi setiap tahun.|Deer lose their antlers and grow new ones every year.
+pinguin|Pinguin|Penguin|Pinguin tidak bisa terbang, tetapi jago berenang.|Penguins can't fly, but they swim very well.
+unta|Unta|Camel|Punuk unta berisi lemak, bukan air.|A camel's hump holds fat, not water.
+siput|Siput|Snail|Siput punya ribuan gigi yang sangat kecil.|Snails have thousands of tiny teeth.
+merak|Merak|Peacock|Hanya merak jantan yang punya ekor seindah itu.|Only the male has such a splendid tail.
+yak|Yak|Yak|Bulu yak sangat tebal, jadi ia tahan dingin di gunung tinggi.|Thick fur keeps yaks warm high in the mountains.
+katak|Katak|Frog|Katak menyerap air lewat kulitnya.|Frogs drink through their skin.
+salamander|Salamander Api|Fire Salamander|Warna kuningnya memberi tahu hewan lain bahwa ia beracun.|Its yellow marks warn others that it is poisonous.
+panda|Panda|Panda|Panda makan bambu hampir sepanjang hari.|Pandas eat bamboo for most of the day.
+kepiting|Kepiting|Crab|Kebanyakan kepiting berjalan menyamping.|Most crabs walk sideways.
+musang|Musang|Civet|Musang tidur siang dan keluar pada malam hari.|Civets sleep by day and come out at night.
+trenggiling|Trenggiling|Pangolin|Trenggiling menggulung badannya seperti bola saat takut.|Pangolins curl into a ball when they are scared.
+teri|Ikan Teri|Anchovy|Teri berenang dalam kawanan yang sangat besar.|Anchovies swim in huge schools.
+badut|Ikan Badut|Clownfish|Ikan badut tinggal di antara tentakel anemon.|Clownfish live among the arms of an anemone.
+birunila|Ikan Botana Biru|Blue Tang|Ikan ini punya duri tajam di pangkal ekornya.|It has a sharp spine at the base of its tail.
+mas|Ikan Koi|Koi|Ikan koi bisa hidup puluhan tahun.|Koi can live for decades.
+buntal|Ikan Buntal|Pufferfish|Ikan buntal menggembung seperti balon saat takut.|It puffs up like a balloon when it is scared.
+kudalaut|Kuda Laut|Seahorse|Pada kuda laut, ayahnya yang mengandung bayi.|Seahorse dads carry the babies.
+bintanglaut|Bintang Laut|Starfish|Bintang laut bisa menumbuhkan lengannya yang putus.|A starfish can grow back a lost arm.
+gurita|Gurita|Octopus|Gurita punya tiga jantung.|An octopus has three hearts.
+penyu|Penyu|Sea Turtle|Banyak penyu kembali bertelur ke pantai tempat ia lahir.|Many return to the beach where they hatched to lay eggs.
+pari|Pari Manta|Manta Ray|Sayap pari manta bisa selebar 7 meter.|A manta ray can be 7 meters wide.
+lumba|Lumba-lumba|Dolphin|Lumba-lumba bukan ikan. Ia bernapas dengan paru-paru.|Dolphins are not fish. They breathe with lungs.
+uburlaut|Ubur-ubur Bulan|Moon Jellyfish|Ubur-ubur tidak punya otak dan jantung.|Jellyfish have no brain and no heart.
+paus|Paus Bungkuk|Humpback Whale|Paus bungkuk jantan pandai bernyanyi.|Male humpback whales sing long songs.
+narwal|Narwal|Narwhal|Tanduk narwal sebenarnya gigi yang sangat panjang.|A narwhal's horn is really a very long tooth.
+anjinglaut|Anjing Laut|Seal|Lemak tebal menjaga tubuh anjing laut tetap hangat.|Thick blubber keeps seals warm.
+hiu|Hiu Karang|Reef Shark|Kerangka hiu lentur, seperti telinga kita.|A shark's skeleton is bendy, like our ears.
+monyet|Monyet Emas|Golden Monkey|Monyet emas hidup di hutan pegunungan Tiongkok.|Golden monkeys live in mountain forests in China.
+kuau|Kuau Emas|Golden Pheasant|Kuau jantan jauh lebih berwarna daripada betinanya.|The male is far more colorful than the female.
+bangau|Bangau Mahkota|Crowned Crane|Bangau mahkota menari bersama pasangannya.|Crowned cranes dance with their partners.
+macansalju|Macan Tutul Salju|Snow Leopard|Ekornya yang tebal dipakai sebagai selimut saat tidur.|It uses its thick tail as a blanket when it sleeps.
+armadilo|Armadilo|Armadillo|Punggung armadilo dilindungi pelat tulang.|Bony plates protect an armadillo's back.
+kondor|Kondor|Condor|Kondor bisa melayang lama tanpa mengepakkan sayap.|Condors can glide for ages without flapping.
+ketam|Kepiting Kelapa|Coconut Crab|Kepiting kelapa bisa memanjat pohon.|Coconut crabs can climb trees.
+tukan|Tukan|Toucan|Paruh tukan besar, tetapi ringan.|A toucan's beak is big but light.
+bunglon|Bunglon|Chameleon|Kedua matanya bisa melihat ke arah yang berbeda.|Its two eyes can look in different directions.
+oriks|Oriks|Oryx|Oriks bisa bertahan lama tanpa minum.|An oryx can go a long time without drinking.
+jerapah|Jerapah|Giraffe|Lidah jerapah panjangnya hampir setengah meter.|A giraffe's tongue is almost half a meter long.
+gajah|Gajah|Elephant|Gajah memakai belalainya untuk bernapas, memegang, dan mandi.|Elephants breathe, grab, and shower with their trunks.
+singa|Singa|Lion|Auman singa terdengar sampai 8 kilometer.|A lion's roar can be heard 8 kilometers away.
+zebra|Zebra|Zebra|Pola garis setiap zebra berbeda.|Every zebra has its own stripe pattern.
+tanuki|Tanuki|Raccoon Dog|Tanuki mirip rakun, tetapi kerabat anjing.|It looks like a raccoon but is related to dogs.
+beruangkutub|Anak Beruang Kutub|Polar Bear Cub|Di bawah bulunya yang putih, kulitnya hitam.|Under the white fur, its skin is black.
+bison|Bison|Bison|Bison menyingkirkan salju dengan kepalanya untuk mencari rumput.|Bison push snow aside with their heads to find grass.
+merpati|Merpati|Pigeon|Merpati pandai mencari jalan pulang.|Pigeons are great at finding their way home.
+kapibara|Kapibara|Capybara|Kapibara adalah hewan pengerat terbesar di dunia.|Capybaras are the biggest rodents in the world.
+kungkang|Kungkang|Sloth|Kungkang termasuk hewan paling lambat di dunia.|Sloths are among the slowest animals in the world.
+kucinghitam|Kucing Hitam|Black Cat|Di Jepang, kucing hitam dianggap membawa keberuntungan.|In Japan, black cats are said to bring good luck.
+dinomini|Bayi Triceratops|Baby Triceratops|Triceratops berarti "wajah bertanduk tiga".|Triceratops means "three-horned face".
+raptormini|Bayi Velociraptor|Baby Velociraptor|Velociraptor berbulu dan kira-kira seukuran kalkun.|Velociraptors had feathers and were about as big as turkeys.
+kepe|Ikan Kepe-kepe|Butterflyfish|Banyak ikan kepe-kepe berenang berpasangan.|Many butterflyfish swim in pairs.
+bidadari|Ikan Bidadari|Angelfish|Warna ikan bidadari berubah saat ia tumbuh besar.|Angelfish change color as they grow up.
+kakaktua|Ikan Kakaktua|Parrotfish|Ia menggigit karang, lalu mengeluarkannya sebagai pasir putih.|It bites coral, which comes out as white sand.
+lepu|Ikan Lepu Ayam|Lionfish|Jangan disentuh! Duri ikan ini beracun.|Don't touch! Its spines are venomous.
+salmon|Ikan Salmon|Salmon|Salmon melompati air terjun untuk pulang ke tempat ia menetas.|Salmon leap up waterfalls to return to where they hatched.
+lele|Ikan Lele|Catfish|Kumis lele dipakai untuk mencari makan di air keruh.|Catfish use their whiskers to find food in muddy water.
+aksolotl|Aksolotl|Axolotl|Aksolotl bisa menumbuhkan lagi kakinya yang putus.|An axolotl can grow back a lost leg.
+berang|Berang-berang|Otter|Berang-berang senang bermain dan meluncur ke air.|Otters love to play and slide into the water.
+platipus|Platipus|Platypus|Platipus menyusui bayinya, tetapi ia bertelur.|The platypus feeds its babies milk, yet it lays eggs.
+lobster|Lobster Air Tawar|Crayfish|Lobster air tawar berenang mundur saat kaget.|Crayfish swim backwards when startled.
+mandarin|Bebek Mandarin|Mandarin Duck|Bebek mandarin bersarang di lubang pohon.|Mandarin ducks nest in tree holes.
+angsa|Angsa Putih|Swan|Angsa biasanya setia pada satu pasangan.|Swans usually stay with one partner.
+*brakio|Brachiosaurus|Brachiosaurus|Lehernya yang panjang menjangkau daun di pohon tinggi.|Its long neck reached leaves high in the trees.
+*stego|Stegosaurus|Stegosaurus|Ekornya punya duri untuk melindungi diri.|It had spikes on its tail for protection.
+*trike|Triceratops|Triceratops|Triceratops berarti "wajah bertanduk tiga".|Triceratops means "three-horned face".
+*rex|Tyrannosaurus rex|Tyrannosaurus rex|Giginya sebesar pisang.|Its teeth were as big as bananas.
+*ptera|Pteranodon|Pteranodon|Pteranodon bukan dinosaurus, melainkan reptil terbang.|Pteranodon was a flying reptile, not a dinosaur.
+*mamut|Mamut|Woolly Mammoth|Mamut hidup di zaman es dan berkerabat dengan gajah.|Mammoths lived in the ice age and were related to elephants.
+*parasa|Parasaurolophus|Parasaurolophus|Jambulnya mungkin dipakai untuk membuat suara seperti terompet.|Its crest may have worked like a trumpet.
+*elasmo|Elasmosaurus|Elasmosaurus|Lehernya punya sekitar 70 ruas tulang.|Its neck had around 70 bones.
+#capung|Capung|Dragonfly|Capung bisa terbang mundur.|Dragonflies can fly backwards.
+#i0|Ikan Botana Kuning|Yellow Tang|Warnanya sedikit memudar pada malam hari.|Its color fades a little at night.
+#i1|Ikan Botana Biru|Blue Tang|Ikan ini punya duri tajam di pangkal ekornya.|It has a sharp spine at the base of its tail.
+#i2|Ikan Badut|Clownfish|Ikan badut tinggal di antara tentakel anemon.|Clownfish live among the arms of an anemone.
+#i3|Ikan Anthias|Anthias|Semua anthias lahir sebagai betina.|All anthias are born female.
+#i4|Ikan Royal Gramma|Royal Gramma|Ia sering berenang terbalik di langit-langit gua.|It often swims upside down under cave roofs.
+#i5|Ikan Layaran|Bannerfish|Sirip punggungnya panjang seperti bendera.|Its back fin is long, like a banner.
+#i6|Ikan Kakaktua|Parrotfish|Giginya menyatu seperti paruh burung.|Its teeth are joined like a bird's beak.
+#i7|Ikan Kromis Hijau|Green Chromis|Mereka bersembunyi di sela karang saat ada bahaya.|They hide between corals when danger comes.
+#i8|Ikan Swanggi|Bigeye|Matanya besar supaya bisa melihat saat gelap.|Its big eyes help it see in the dark.
+#i9|Ikan Teri|Anchovy|Teri berenang dalam kawanan yang sangat besar.|Anchovies swim in huge schools.
+#i10|Ikan Neon Tetra|Neon Tetra|Garis birunya berkilau di air yang gelap.|Its blue stripe shimmers in dark water.
+#i11|Ikan Gupi|Guppy|Gupi melahirkan anaknya, bukan bertelur.|Guppies give birth instead of laying eggs.
+#i12|Ikan Wader|Minnow|Wader berenang bersama supaya lebih aman.|Minnows swim together to stay safe.
+#i13|Ikan Pelangi|Rainbowfish|Banyak jenis ikan pelangi berasal dari Papua.|Many kinds of rainbowfish come from New Guinea.`.split('\n').forEach(s=>{const [k0,a,b,c,d]=s.split('|'),k=k0.replace(/^[*#]/,'');NH73[k]=[LG?b:a,LG?d:c];if(k===k0&&MK[k])MK[k].nm=LG?b:a});
+/* warna asli untuk hewan yang dulu berwarna khayalan */
+Object.assign(COAT,{siput:[[0xc89a68,0x8a5a34],[0xd8c0a0,0xb07a48]],salamander:[[0x26222a,0xffd02a],[0x26222a,0xffa02a]],musang:[[0x7a6a56,0x3a3028],[0x94826c,0x2e2824]],trenggiling:[[0xa08058,0x7a5c3a],[0x8c7860,0x66543e]],katak:[[0x5ab85a,0xf0f0b0],[0x9a7a48,0xf0e4c0],[0x3a78d0,0x1c2440]],kepiting:[[0xe0603a,0xfff0e0],[0x4a7a98,0xe8f0f4]]});
+document.head.append(Object.assign(document.createElement('style'),{textContent:'#nm73{position:absolute;left:50%;top:13%;transform:translate(-50%,-8px);max-width:min(400px,72vw);padding:9px 18px 10px;border-radius:16px;background:#fff8e8f2;color:#23424c;text-align:center;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;box-shadow:0 4px 18px #0005;z-index:4}#nm73.on{opacity:1;transform:translate(-50%,0)}#nm73 b{display:block;font-size:23px;line-height:1.2}#nm73 span{display:block;font-size:14px;line-height:1.35;margin-top:2px}'}));
+$('#hud').insertAdjacentHTML('beforeend','<div id="nm73" aria-live="polite"><b></b><span></span></div>');
+let nmK73='',nmT73=-9,nmH73=0;
+function kartu73(k,nm){const d=NH73[k]||[nm,LG?'A make-believe creature. It only lives in this world.':'Makhluk khayalan. Ia hanya ada di dunia ini.'];if(!d[0]||k===nmK73&&T0-nmT73<1&&T0>=nmT73)return;nmK73=k;nmT73=T0;const e=$('#nm73');e.firstChild.textContent=d[0];e.lastChild.textContent=d[1];e.classList.add('on');clearTimeout(nmH73);nmH73=setTimeout(()=>e.classList.remove('on'),5200)}
+/* hewan yang boleh ditampilkan: bukan monster, bukan musuh, bukan peliharaan yang sudah ikut pemain */
+const hw73=m=>{const K=MK[m.kind];return K&&!K.mon&&!K.tk&&m.kind!=='warga'&&(K.tame||K.rx||NH73[m.kind])&&!(K.pet&&isTame(m))};
+/* cari hewan di arah pandang; makin jauh makin longgar supaya mudah diklik */
+function cari73(o,d,max){const r=probe(o,d,max);let bt=r?r.dist+.6:max,b=null;const uji=(x,y,z,R,k,nm)=>{const cx=x-o.x,cy=y-o.y,cz=z-o.z,t=cx*d.x+cy*d.y+cz*d.z;if(t<.1||t>bt)return;const q=R+t*.03;if(cx*cx+cy*cy+cz*cz-t*t<q*q){bt=t;b=[k,nm]}};
+ for(const m of mobs){const K=MK[m.kind];if(K.rx||m.id===pl.mount||!hw73(m))continue;const s=m.sc||1;uji(m.x,m.y+K.c*s,m.z,Math.sqrt(K.r)*s*.9,m.kind,K.nm)}
+ for(const k of kw71)for(const f of k.o)if(f[5])uji(f[5][0],f[5][1],f[5][2],.22,'i'+k.j);for(const c of cpL73)uji(c.x,c.y,c.z,.35,'capung');return b}
+function klik73(){aim();const b=cari73(eye,look,14);if(b)kartu73(b[0],b[1]);return b}
+{const s0=strike,u0=use,m0=mobUse;let t0=-9;strike=()=>{const n=performance.now();if(n-t0>180)klik73();t0=n;return s0()};use=()=>{klik73();u0()};mobUse=m=>{if(MK[m.kind].rx&&hw73(m))kartu73(m.kind,MK[m.kind].nm);return m0(m)}}
+/* sentuhan singkat langsung pada hewan di layar */
+{let q=null;const o=new T.Vector3(),d=new T.Vector3();cv.addEventListener('pointerdown',e=>{q=[e.pointerId,e.clientX,e.clientY,performance.now()]});addEventListener('pointerup',e=>{if(!q||e.pointerId!==q[0])return;const [,x,y,t]=q;q=null;if(!playing||foto||document.pointerLockElement||performance.now()-t>320||Math.hypot(e.clientX-x,e.clientY-y)>12)return;const r=cv.getBoundingClientRect();d.set((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2,.5).unproject(cam);o.copy(cam.position);d.sub(o).normalize();const b=cari73(o,d,view?20:15);if(b)kartu73(b[0],b[1])})}
 /* ---------- putaran utama ---------- */
 let last=0,saveT=0,regen=0,T0=0;
 let air=12;
