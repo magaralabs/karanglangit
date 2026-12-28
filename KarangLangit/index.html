@@ -2973,12 +2973,12 @@ function stepPlayer(dt){if(pl.krt)return;if(kt18){stepKatana(dt);return}if(fs20)
   if(pl.sit){if((l>.3||act.jump||!BL[get(...pl.sit)]?.box))stand();pl.vx=pl.vy=pl.vz=0;return}
   const wet=get(Math.floor(pl.x),Math.floor(pl.y+.6),Math.floor(pl.z))===F.WATER;const wing=!mp&&count(321)>0;if(pl.ground)lift=4;pl.up=wing&&pl.glide&&act.jump&&act.run&&!pl.ground&&!wet&&lift>0;if(pl.up)lift-=dt;pl.glide=act.jump&&!pl.ground&&!wet&&(pl.vy<0||pl.up||(pl.glide&&pl.vy>0))&&(wing||!mp&&count(38)>0);const sp=wet?(plg?lajuPg():dyA()?8.2:3.3)*airTg():pl.glide?(wing?10.5:8.5):(pl.mount?(act.run?12.5:8):act.run&&(mode||food>3)?7.2:4.7)*(zip>0?1.25:1)*ST.spd*(1-endV*.5)*(pl.mount?lajuK():1),sn=Math.sin(pl.yaw),cs=Math.cos(pl.yaw),k=1-Math.exp(-(pl.ground?pl.x<DX0-200&&!pl.mount&&get(flr(pl.x),flr(pl.y-.2),flr(pl.z))===F.ICE?1.15:14:4)*dt);
   pl.vx+=((-sn*f+cs*s)*sp-pl.vx)*k;pl.vz+=((-cs*f-sn*s)*sp-pl.vz)*k;
-  const tbT=pl.mount&&!wet&&tbTg();if(tbT)pl.glide=false;pl.vy=tbT&&(!pl.ground||act.jump)?mix(pl.vy,act.jump?(pl.y>H+24?0:7.5):-2.4,1-Math.exp(-5*dt)):wet?mix(pl.vy,plg?arahPg():dyA()?dyV(f):act.jump?3.6:f>.1&&pl.pitch<-.55?-4.6:-1.7,1-Math.exp(-6*dt)):pl.up?mix(pl.vy,5.5,1-Math.exp(-5*dt)):pl.glide?Math.max(pl.vy-24*dt,-1.5):Math.max(pl.vy-24*(adaK('ringan')?.42:graV)*dt,-40);if(act.jump&&pl.ground&&!wet){pl.vy=zir[3]?.id===212||pl.mount?10.4:8.3;pl.ground=false}
+  const tbT=pl.mount&&!wet&&tbTg();if(tbT)pl.glide=false;pl.vy=tbT&&(!pl.ground||act.jump)?mix(pl.vy,act.jump?(pl.y>H+24?0:7.5):-2.4,1-Math.exp(-5*dt)):wet?mix(pl.vy,plg?arahPg():dyA()?dyV(f):act.jump?apung98():f>.1&&pl.pitch<-.55?-4.6:-1.7,1-Math.exp(-6*dt)):pl.up?mix(pl.vy,5.5,1-Math.exp(-5*dt)):pl.glide?Math.max(pl.vy-24*dt,-1.5):Math.max(pl.vy-24*(adaK('ringan')?.42:graV)*dt,-40);if(act.jump&&pl.ground&&!wet){pl.vy=zir[3]?.id===212||pl.mount?10.4:8.3;pl.ground=false}
   let wall=false;if(!slide(pl.x+pl.vx*dt,pl.z)){pl.vx=0;wall=true}if(!slide(pl.x,pl.z+pl.vz*dt)){pl.vz=0;wall=true}
   /* dari air ke tepi: cukup maju ke arahnya, bibir sampai satu blok di atas permukaan bisa dinaiki */
   if(wet){pl.bshT=T0;let k=Math.floor(pl.y);while(k<pl.y+3&&get(Math.floor(pl.x),k+1,Math.floor(pl.z))===F.WATER)k++;pl.srY=k}if(wall&&l>.3&&!pl.ground&&T0-(pl.bshT??-9)<.5){const ax=(-sn*f+cs*s)/l,az=(-cs*f-sn*s)/l,y0=Math.floor(pl.y+.001);for(const [ex,ez] of [[ax*.45,az*.45],[Math.sign(ax)*.45,0],[0,Math.sign(az)*.45]])for(const h of [1,2]){const y=y0+h+.01,q=y-pl.y;if(q>1.75||y0+h>pl.srY+2||pl.ntT>T0)continue;if(!hits(pl.x+ex,y,pl.z+ez)&&!hits(pl.x,y,pl.z)&&get(Math.floor(pl.x+ex),y0+h,Math.floor(pl.z+ez))!==F.WATER&&hits(pl.x+ex,y-.9,pl.z+ez)){pl.vy=Math.max(pl.vy,Math.sqrt(48*(q+.22)));pl.ntT=T0+.55;pl.ntX=ex;pl.ntZ=ez}}}
   if(pl.ntT>T0&&!pl.ground&&l>.3)slide(pl.x+pl.ntX*6*dt,pl.z+pl.ntZ*6*dt);
-  if(wall&&wet&&act.jump&&!(pl.ntT>T0))pl.vy=6.4;
+  if(wall)pl.wlT=T0;if(wall&&wet&&act.jump&&!(pl.ntT>T0))pl.vy=6.4;
   if(wall&&TOUCH&&pl.ground&&l>.4&&!hits(pl.x,pl.y+1.1,pl.z))pl.vy=8.3;
   const ny=pl.y+pl.vy*dt,top=collide(pl.x,ny,pl.z);pl.ground=false;
   if(top>-999){pl.awn=0;if(pl.vy<=0){if(top<=pl.y+.05)pl.y=top+.001;pl.ground=true;if(pl.vy<(zir[3]?.id===212?-21:-15))hurt(Math.ceil((-pl.vy-14)*(zir[3]?.id===212?.6:1.1)),(LG?'Landed too hard':'Mendarat terlalu keras'))}pl.vy=0}else pl.y=ny;
@@ -8813,7 +8813,7 @@ let lauT=2;
 function lautAda(v,r=44){return mobs.filter(m=>MK[m.kind].air&&Math.hypot(m.x-v.x,m.z-v.z)<r)}
 function lahirAir(v,r0,r1){const ada=lautAda(v),mx=TOUCH?24:36;if(ada.length>=mx||mobs.length>=170)return null;const mlm=day<.25;
   for(let i=0;i<14;i++){const a=Math.random()*6.283,r=r0+Math.random()*(r1-r0),x=flr(v.x+Math.cos(a)*r),z=flr(v.z+Math.sin(a)*r);if(!inB(x,1,z))continue;kolG(x,z);const y0=gT,dl=SL-y0,b=gB;if(dl<2||!basahDi(x,y0+1,z))continue;
-    const es=n2(x/230,z/230,61)<.36,zn=b!==-1&&b!==17?(es?'sungaies':'sungai'):es?'es':dl>10&&Math.random()<.6?'dalam':'hangat';
+    const es=n2(x/230,z/230,61)<.36,zn=!lautB98(b)?(es?'sungaies':'sungai'):b===23||es&&b!==17&&b!==32&&b!==33?'es':dl>10&&Math.random()<.6?'dalam':'hangat';
     /* pemangsa: jarang, tidak di dekat titik awal, tidak di mode damai */
     let k=LTD[zn][rnd(LTD[zn].length)];if(b===-1&&dl>5&&!calm()&&!pemulaA(v)&&Math.random()<(mlm?.16:.08)&&ada.filter(m=>LTK[m.kind].buas).length<(diff>1?3:mlm?2:1))k=dl>10&&Math.random()<.5?'belut':'hiu';
     const L=LTK[k];if((L.dl||0)>dl||ada.filter(m=>m.kind===k).length>=(L.n[1]>5?10:L.n[1]*2)||k==='paus'&&Math.random()<.4)continue;const y=L.apung?SL+.72:L.dasar?y0+1:y0+1+Math.random()*Math.max(.2,dl-(k==='paus'?5:1.6)),n=L.n[0]+rnd(L.n[1]-L.n[0]+1),w=rnd(COAT[k]?.length||1);if(!basahDi(x,y+.2,z))continue;let kt;
@@ -12726,6 +12726,10 @@ HBS.push(()=>[3,['🐞',LG?'Critter Album':'Album Hewan Kecil',LG?`${srN_68()} o
 PRS.push(['sr1',LG?'Net Explorer':'Penjelajah Berjaring',LG?'Catch 10 small animals':'Tangkap 10 hewan kecil','srg97',10]);
 LKH.push(['srg97',LG?'Catch 2 small animals':'Tangkap 2 hewan kecil',2,LG?'Explore':'Jelajah',LG?'Hold a Bug Net, walk up slowly, then click.':'Pegang Jaring Serangga, dekati pelan-pelan, lalu klik.',null,null,'monster']);
 TIPS.push([LG?/net|insect|bug|lizard|frog/i:/jaring|serangga|kadal|kumbang|tokek|belalang/i,LG?'Craft a Bug Net, walk up to an insect or a small reptile slowly, then click. Some only come out at night. You can release them from the Critter Album.':'Rakit Jaring Serangga, dekati serangga atau reptil kecil pelan-pelan, lalu klik. Ada yang hanya keluar malam. Kamu bisa melepaskannya lagi dari Album Hewan Kecil.']);
+/* laju naik saat menahan lompat di air: berhenti ketika mata sedikit di atas muka air. Di air dangkal kaki tetap menapak; di dekat tepi tetap memanjat */
+function apung98(){const x=flr(pl.x),z=flr(pl.z),A=y=>get(x,y,z)===F.WATER;if(T0-(pl.wlT??-9)<.4&&T0>=pl.wlT||pl.ntT>T0)return 3.6;let k=flr(pl.y+.6);while(A(k+1)&&k<pl.y+6)k++;const ty=k+1-1.25+Math.sin(T0*2.1)*.04;if(!A(flr(ty-.3)))return -1.7;return clamp((ty-pl.y)*4.5,-2.5,3.6)}
+/* bioma yang airnya laut: samudra, pantai, pulau-pulau, gunung api di tepi laut, dan kerajaan es */
+function lautB98(b){return b===-1||b===-3||b===17||b===18||b===19||b===23||b===32||b===33}
 /* ---------- putaran utama ---------- */
 let last=0,saveT=0,regen=0,T0=0;
 let air=12;
